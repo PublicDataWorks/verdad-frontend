@@ -12,6 +12,7 @@ import SnippetVisibilityToggle from './ui/hide-button'
 import { translations } from '@/constants/translations'
 
 import type { Snippet, Label, LikeStatus } from '@/types/snippet'
+import type { SnippetSource } from '@/types/source'
 import { useLikeSnippet } from '@/hooks/useSnippetActions'
 import { useLanguage } from '@/providers/language'
 import { useIsAdmin } from '@/hooks/usePermission'
@@ -22,14 +23,18 @@ import { starSnippet } from '@/apis/snippet'
 
 import { SnippetAudioPlayer } from './SnippetAudioPlayer'
 import { highlightText } from '@/utils/highlightText'
+import { SourceBadge } from './SourceBadge'
+import SourceLinkBack from './SourceLinkBack'
 
 interface SnippetCardProps {
   snippet: Snippet
   searchTerm?: string
   onSnippetClick: (event: React.MouseEvent, id: string) => void
+  /** Where the clip came from; undefined while loading, on error or when unknown (radio-style subtitle). */
+  source?: SnippetSource
 }
 
-const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, searchTerm = '', onSnippetClick }) => {
+const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, searchTerm = '', onSnippetClick, source }) => {
   const { language } = useLanguage()
   const t = translations[language]
 
@@ -188,7 +193,11 @@ const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, searchTerm = '', onS
           )}
         </div>
       </div>
-      <p className='mb-4 text-xs text-zinc-400'>{getSnippetSubtitle(snippet, language)}</p>
+      <div className='mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400'>
+        {source && <SourceBadge type={source.source_type} language={language} />}
+        <span>{getSnippetSubtitle(snippet, language, source)}</span>
+        <SourceLinkBack source={source} language={language} variant='inline' />
+      </div>
       <p className='mb-4'>{highlightText(snippet?.summary, searchTerm)}</p>
       <SnippetAudioPlayer path={snippet?.file_path} initialStartTime={snippet?.start_time || '0'} />
       <div className='mb-4 flex items-center gap-2'>

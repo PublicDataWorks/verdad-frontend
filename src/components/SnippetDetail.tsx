@@ -20,6 +20,7 @@ import ShareButton from './ShareButton'
 import SnippetVisibilityToggle from './ui/hide-button'
 
 import { useSnippet } from '@/hooks/useSnippets'
+import { useSnippetSource } from '@/hooks/useSnippetSources'
 import { useLikeSnippet } from '@/hooks/useSnippetActions'
 import { useLanguage } from '@/providers/language'
 import { useIsAdmin } from '@/hooks/usePermission'
@@ -33,6 +34,8 @@ import { translations } from '@/constants/translations'
 import { getSnippetSubtitle } from '@/utils/getSnippetSubtitle'
 
 import RelatedSnippets from './RelatedSnippets'
+import { SourceBadge } from './SourceBadge'
+import SourceLinkBack from './SourceLinkBack'
 
 import type { Label, LikeStatus } from '@/types/snippet'
 
@@ -46,6 +49,7 @@ const SnippetDetail: FC = () => {
 
   const { data: snippet, isLoading, isError } = useSnippet(snippetId || '', language)
   const { data: isAdmin } = useIsAdmin()
+  const { source } = useSnippetSource(snippetId || '')
 
   const [labels, setLabels] = useState<Label[]>([])
   const [isStarHovered, setIsStarHovered] = useState<boolean>(false)
@@ -340,7 +344,11 @@ const SnippetDetail: FC = () => {
           <div className='space-y-4'>
             <div>
               <h2 className='text-2xl font-bold'>{snippet.title}</h2>
-              <p className='text-sm text-muted-foreground text-zinc-400'>{getSnippetSubtitle(snippet, language)}</p>
+              <div className='flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground text-zinc-400'>
+                {source && <SourceBadge type={source.source_type} language={language} />}
+                <span>{getSnippetSubtitle(snippet, language, source)}</span>
+              </div>
+              <SourceLinkBack source={source} language={language} />
             </div>
 
             <div className='mb-4 flex items-center gap-2'>

@@ -7,34 +7,43 @@ import DetailChart from '@/components/ui/detail-chart'
 import { useTrendingTopics, useTopicDetails, trendingKeys } from '@/hooks/useTrendingTopics'
 import { fetchTopicDetails } from '@/apis/trending'
 import useSnippetFilters, { Timespan } from '@/hooks/useSnippetFilters'
+import { useResolvedFilters } from '@/hooks/useResolvedFilters'
 import { useLanguage } from '@/providers/language'
 import { useSidebar } from '@/providers/sidebar'
 import { translations } from '@/constants/translations'
 import { cn } from '@/lib/utils'
+import { SOURCE_TYPE_ICONS } from '@/components/SourceBadge'
+import type { SourceType } from '@/types/source'
+import { SOURCE_TYPES } from '@/types/source'
 import { useQueryClient } from '@tanstack/react-query'
 
 // Check if any filters are currently active (excluding labels and focusedTopic)
 const hasActiveFilters = (filters: Record<string, unknown>): boolean => {
-  const { languages, states, sources, politicalSpectrum } = filters as {
+  const { languages, states, sources, sourceTypes, politicalSpectrum } = filters as {
     languages?: string[]
     states?: string[]
     sources?: string[]
+    sourceTypes?: string[]
     politicalSpectrum?: string
   }
   return (
     (languages && languages.length > 0) ||
     (states && states.length > 0) ||
     (sources && sources.length > 0) ||
+    (sourceTypes && sourceTypes.length > 0) ||
     !!politicalSpectrum
   )
 }
 
+const isSourceType = (value: string | undefined): value is SourceType => SOURCE_TYPES.some(type => type === value)
+
 // Get active filter summary for display
-const getFilterSummary = (filters: Record<string, unknown>) => {
-  const { languages, states, sources, politicalSpectrum } = filters as {
+const getFilterSummary = (filters: Record<string, unknown>, sourceTypeLabels: Record<string, string>) => {
+  const { languages, states, sources, sourceTypes, politicalSpectrum } = filters as {
     languages?: string[]
     states?: string[]
     sources?: string[]
+    sourceTypes?: string[]
     politicalSpectrum?: string
   }
 
@@ -51,6 +60,15 @@ const getFilterSummary = (filters: Record<string, unknown>) => {
     items.push({
       icon: <MapPin className='h-3 w-3' />,
       label: states.length === 1 ? states[0] : `${states.length} states`
+    })
+  }
+
+  if (sourceTypes && sourceTypes.length > 0) {
+    const [onlyType] = sourceTypes
+    const TypeIcon = sourceTypes.length === 1 && isSourceType(onlyType) ? SOURCE_TYPE_ICONS[onlyType] : Radio
+    items.push({
+      icon: <TypeIcon className='h-3 w-3' />,
+      label: sourceTypes.map(type => sourceTypeLabels[type] ?? type).join(', ')
     })
   }
 
@@ -88,7 +106,8 @@ function FilterSummary({
   label?: string
   className?: string
 }) {
-  const items = getFilterSummary(filters)
+  const { language } = useLanguage()
+  const items = getFilterSummary(filters, translations[language].sources.type)
 
   if (items.length === 0) return null
 
@@ -163,6 +182,8 @@ export default function TrendingCard({ expanded = false, className }: TrendingCa
   const { setShowSidebar } = useSidebar()
   const t = translations[language]
   const queryClient = useQueryClient()
+  // Queries get the source types resolved into codes; the summary below still shows the URL filters.
+  const { filters: queryFilters, isReady: filtersReady } = useResolvedFilters(language)
 
   // Local state for timespan - doesn't affect URL or other components
   const [timespan, setTimespan] = useState<Timespan>('30d')
@@ -181,9 +202,10 @@ export default function TrendingCard({ expanded = false, className }: TrendingCa
     error: trendingError
   } = useTrendingTopics({
     timespan,
-    filters,
+    filters: queryFilters,
     language,
-    limit: expanded ? 10 : 5
+    limit: expanded ? 10 : 5,
+    enabled: filtersReady
   })
 
   // Fetch topic details (Focus Mode)
@@ -194,21 +216,21 @@ export default function TrendingCard({ expanded = false, className }: TrendingCa
   } = useTopicDetails({
     topicId: focusedTopicId,
     timespan,
-    filters,
+    filters: queryFilters,
     language,
-    enabled: !!focusedTopicId
+    enabled: !!focusedTopicId && filtersReady
   })
 
   // Prefetch topic details on hover for faster transitions
   const prefetchTopicDetails = useCallback(
     (topicId: string) => {
       void queryClient.prefetchQuery({
-        queryKey: trendingKeys.topicDetails(topicId, timespan, filters, language),
-        queryFn: () => fetchTopicDetails({ topicId, timespan, filters, language }),
+        queryKey: trendingKeys.topicDetails(topicId, timespan, queryFilters, language),
+        queryFn: () => fetchTopicDetails({ topicId, timespan, filters: queryFilters, language }),
         staleTime: 1000 * 60 * 5
       })
     },
-    [queryClient, timespan, filters, language]
+    [queryClient, timespan, queryFilters, language]
   )
 
   const handleTimespanChange = (newTimespan: Timespan) => {

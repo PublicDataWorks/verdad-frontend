@@ -13,6 +13,8 @@ import { isTimeoutError, timedRpc } from '@/lib/timedRpc'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import useSnippetFilters from '@/hooks/useSnippetFilters'
+import { useResolvedFilters } from '@/hooks/useResolvedFilters'
+import { usePagedSnippetSources } from '@/hooks/useSnippetSources'
 import { isMobile } from 'react-device-detect'
 import WelcomeCard from './ui/welcome-card'
 import TrendingCard from './ui/trending-card'
@@ -47,13 +49,18 @@ export default function SearchInterface() {
 
   const { searchTerm, order_by: orderBy } = filters
 
+  const { filters: queryFilters, isReady: filtersReady } = useResolvedFilters(language)
+
   const { data, error, fetchNextPage, hasNextPage, status, refetch } = useSnippets({
     pageSize: PAGE_SIZE,
-    filters,
+    filters: queryFilters,
     language,
     orderBy: orderBy || 'latest',
-    searchTerm: searchTerm || ''
+    searchTerm: searchTerm || '',
+    enabled: filtersReady
   })
+
+  const sourcesById = usePagedSnippetSources(data?.pages)
 
   const handleSnippetClick = (event: React.MouseEvent, snippetId: string) => {
     if (event.ctrlKey || event.metaKey) {
@@ -205,6 +212,7 @@ export default function SearchInterface() {
                     snippet={snippet}
                     searchTerm={searchTerm || ''}
                     onSnippetClick={handleSnippetClick}
+                    source={sourcesById.get(snippet.id)}
                   />
                 ))}
               </InfiniteScroll>

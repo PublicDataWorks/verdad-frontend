@@ -1,5 +1,7 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { SOURCE_TYPES } from '@/types/source'
+import type { SourceType } from '@/types/source'
 
 export type Timespan = '24h' | '7d' | '30d' | '90d' | 'all'
 
@@ -12,6 +14,8 @@ export interface SnippetFilters {
   languages: string[]
   states: string[]
   sources: string[]
+  /** Kind of source (radio, YouTube, podcast). Client-only: resolved into `sources` before any RPC call. */
+  sourceTypes: SourceType[]
   labels: string[]
   labeledBy: string[]
   starredBy: string[]
@@ -29,6 +33,10 @@ const parseArrayParam = (param: string | null): string[] => (param ? param.split
 const parsePoliticalSpectrum = (param: string | null): PoliticalSpectrum | undefined =>
   POLITICAL_SPECTRUM_VALUES.find(value => value === param)
 
+// Unknown values are dropped, like parsePoliticalSpectrum does.
+const parseSourceTypes = (param: string | null): SourceType[] =>
+  SOURCE_TYPES.filter(type => parseArrayParam(param).includes(type))
+
 const setArrayParam = (newParams: URLSearchParams, key: string, value: string[]) => {
   if (value.length > 0) {
     newParams.set(key, value.join(','))
@@ -41,6 +49,7 @@ function useSnippetFilters() {
   const languages = parseArrayParam(searchParams.get('languages'))
   const states = parseArrayParam(searchParams.get('states'))
   const sources = parseArrayParam(searchParams.get('sources'))
+  const sourceTypes = parseSourceTypes(searchParams.get('sourceTypes'))
   const labels = parseArrayParam(searchParams.get('labels'))
   const labeledBy = parseArrayParam(searchParams.get('labeledBy'))
   const starredBy = parseArrayParam(searchParams.get('starredBy'))
@@ -58,6 +67,7 @@ function useSnippetFilters() {
       setArrayParam(newParams, 'languages', filters.languages)
       setArrayParam(newParams, 'states', filters.states)
       setArrayParam(newParams, 'sources', filters.sources)
+      setArrayParam(newParams, 'sourceTypes', filters.sourceTypes)
       setArrayParam(newParams, 'labels', filters.labels)
       setArrayParam(newParams, 'labeledBy', filters.labeledBy)
       setArrayParam(newParams, 'starredBy', filters.starredBy)
@@ -92,6 +102,7 @@ function useSnippetFilters() {
     languages,
     states,
     sources,
+    sourceTypes,
     labels,
     labeledBy,
     starredBy,
@@ -108,12 +119,13 @@ function useSnippetFilters() {
       languages.length === 0 &&
       states.length === 0 &&
       sources.length === 0 &&
+      sourceTypes.length === 0 &&
       labels.length === 0 &&
       labeledBy.length === 0 &&
       starredBy.length === 0 &&
       upvotedBy.length === 0 &&
       !politicalSpectrum,
-    [languages, states, sources, labels, labeledBy, starredBy, politicalSpectrum, upvotedBy]
+    [languages, states, sources, sourceTypes, labels, labeledBy, starredBy, politicalSpectrum, upvotedBy]
   )
 
   const setFilter = useCallback(

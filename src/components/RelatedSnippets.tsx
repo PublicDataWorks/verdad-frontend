@@ -1,6 +1,7 @@
 import { translations } from '@/constants/translations'
 import { RelatedSnippet } from './RelatedSnippet'
 import { useRelatedSnippets } from '@/hooks/useSnippets'
+import { useSnippetSources } from '@/hooks/useSnippetSources'
 import Spinner from './Spinner'
 import { isEmpty } from 'lodash'
 
@@ -12,6 +13,7 @@ interface RelatedSnippetsProps {
 
 export default function RelatedSnippets({ snippetId, language, isPublic = false }: RelatedSnippetsProps) {
   const { data: snippets, isLoading } = useRelatedSnippets({ snippetId, language })
+  const { byId: sourcesById } = useSnippetSources((snippets ?? []).map(snippet => snippet.id))
 
   if (isLoading)
     return (
@@ -33,6 +35,7 @@ export default function RelatedSnippets({ snippetId, language, isPublic = false 
               snippet={snippet}
               parentSnippetId={snippetId}
               isPublic={isPublic}
+              source={sourcesById.get(snippet.id)}
             />
           ))}
         </div>

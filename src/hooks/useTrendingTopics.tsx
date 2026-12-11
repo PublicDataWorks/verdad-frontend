@@ -15,18 +15,21 @@ export const useTrendingTopics = ({
   timespan,
   filters,
   language,
-  limit = 10
+  limit = 10,
+  enabled = true
 }: {
   timespan: string
   filters: Partial<SnippetFilters>
   language: string
   limit?: number
+  enabled?: boolean
 }) =>
   useQuery<TrendingTopicsResponse, Error>({
     queryKey: trendingKeys.topics(timespan, filters, language),
     queryFn: () => fetchTrendingTopics({ timespan, filters, language, limit }),
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
-    placeholderData: keepPreviousData // Keep showing previous data while fetching
+    placeholderData: keepPreviousData, // Keep showing previous data while fetching
+    enabled
   })
 
 export const useTopicDetails = ({
