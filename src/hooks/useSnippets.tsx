@@ -8,7 +8,9 @@ export const snippetKeys = {
   lists: (pageSize: number, filters: Partial<SnippetFilters>, language: string, orderBy: string, searchTerm: string) =>
     [...snippetKeys.all, 'list', { pageSize, filters, language, orderBy, searchTerm }] as const,
   detail: (id: string, language: string) => [...snippetKeys.all, 'detail', id, { language }] as const,
-  related: (id: string, language: string) => [...snippetKeys.all, 'related', id, { language }] as const
+  related: (id: string, language: string) => [...snippetKeys.all, 'related', id, { language }] as const,
+  // Sorted so the same ids in another order share one cache entry.
+  sources: (ids: string[]) => [...snippetKeys.all, 'sources', [...ids].sort()] as const
 }
 
 /**
