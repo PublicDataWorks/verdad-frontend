@@ -106,4 +106,14 @@ describe('useResolvedFilters', () => {
     await waitFor(() => expect(result.current.isReady).toBe(true))
     expect(result.current.filters.sources).toEqual(['WAQI'])
   })
+
+  it('never passes the edited channel id on', () => {
+    mockOptions(Promise.resolve(options))
+    const { result } = renderHook(() => useResolvedFilters('english'), {
+      wrapper: wrapperFor('/search?states=Texas&channel=c1')
+    })
+
+    expect(result.current.filters).not.toHaveProperty('editingChannelId')
+    expect(result.current.filters.states).toEqual(['Texas'])
+  })
 })

@@ -316,8 +316,203 @@ export const translations = {
         resolveUpstream: 'We could not open that link. Check it, or try again in a few minutes.',
         signedOut: 'Your session has ended. Sign in again and retry.'
       }
-    }
+    },
     // --- End source admin page ---
+    // --- Channels mode (admin-only in v1) ---
+    adminOnly: 'This page is for admins only.',
+    channels: {
+      modeLabel: 'Sidebar mode',
+      modeFilters: 'Filters',
+      modeChannels: 'Channels',
+      title: 'Channels',
+      new: 'New',
+      newChannelLabel: 'New channel',
+      newHint: 'Set your filters, then choose Save as channel.',
+      groups: {
+        mine: 'My channels',
+        shared: 'Shared with me',
+        published: 'Published'
+      },
+      newCount: (n: number) => `${n} new`,
+      newCountMax: '20+ new',
+      notOpened: 'Not opened yet',
+      newPill: 'New',
+      earlier: 'Earlier',
+      saveAs: 'Save as channel',
+      saveAsDisabled: 'Pick at least one filter first.',
+      editing: (name: string) => `Editing filters for "${name}"`,
+      editingLabel: 'Editing filters for',
+      saveChanges: 'Save changes',
+      cancel: 'Cancel',
+      done: 'Done',
+      saving: 'Saving...',
+      loading: 'Loading channel...',
+      visibility: {
+        private: 'Private',
+        shared: (n: number) => `Shared · ${n} ${n === 1 ? 'member' : 'members'}`,
+        published: 'Published'
+      },
+      by: (name: string) => `by ${name}`,
+      actions: {
+        editFilters: 'Edit filters',
+        share: 'Share',
+        publish: 'Publish',
+        unpublish: 'Unpublish',
+        digest: 'Email digest',
+        rename: 'Rename',
+        delete: 'Delete channel',
+        leave: 'Leave channel',
+        more: (name: string) => `More actions for ${name}`
+      },
+      filterSummaryLabel: 'Filters in this channel',
+      chip: {
+        label: (text: string) => `Label: ${text}`,
+        search: (text: string) => `Search: "${text}"`,
+        noFilters: 'All snippets',
+        missing: 'no longer in VERDAD'
+      },
+      drift: (n: number) =>
+        n === 1
+          ? '1 saved filter value no longer exists. Check filters.'
+          : `${n} saved filter values no longer exist. Check filters.`,
+      starred: {
+        title: (n: number) => `Starred by the team (${n})`,
+        help: 'Snippets that match this channel and were starred by one of its members.',
+        helpLabel: 'About this section',
+        by: (names: string) => `Starred by ${names}`,
+        showAll: (n: number) => `Show all ${n}`,
+        showLess: 'Show fewer',
+        empty: 'Nothing starred yet. Star a snippet below to put it here for the team.',
+        error: 'Could not load the starred snippets.'
+      },
+      feed: {
+        title: (n: string) => `All snippets (${n})`,
+        titleNoCount: 'All snippets',
+        sortedBy: (order: string) => `Sorted by: ${order}`,
+        empty: "No snippets match this channel's filters yet.",
+        emptyOwnerHint: 'The filters may be too narrow.'
+      },
+      list: {
+        empty: 'No channels yet. A channel is a saved set of filters you can share with your team.',
+        emptyAction: 'Go to filters',
+        error: 'Could not load channels.'
+      },
+      pick: 'Pick a channel to see its feed.',
+      notFound: 'This channel does not exist or you do not have access to it.',
+      backToList: 'Back to channels',
+      form: {
+        createTitle: 'Save as channel',
+        editTitle: 'Channel details',
+        createDescription: 'Give these filters a name to follow them as a channel.',
+        editDescription: 'Change the name and description. Use Edit filters to change what the channel follows.',
+        name: 'Name',
+        namePlaceholder: 'For example: Miami immigration',
+        description: 'Description',
+        descriptionHelp: 'One or two sentences on what this channel follows.',
+        filtersSaved: 'These filters will be saved:',
+        matches: (n: string) => `${n} snippets match right now.`,
+        personalNote: '"By me" and "by others" filters are personal and are not saved.',
+        save: 'Save channel',
+        nameRequired: 'Give the channel a name.',
+        nameTooLong: 'Use 80 characters or fewer.',
+        descriptionTooLong: 'Use 500 characters or fewer.'
+      },
+      share: {
+        title: (name: string) => `Share "${name}"`,
+        description: 'Add people by the email of their VERDAD account.',
+        email: 'Email',
+        add: 'Add',
+        needsAccount: 'They need a VERDAD account.',
+        owner: 'Owner',
+        you: 'You',
+        membersLabel: 'People in this channel',
+        remove: (name: string) => `Remove ${name}`,
+        removeShort: 'Remove',
+        noAccessYet: 'No access yet',
+        noAccessHelp: 'Channels are open to admins only for now.',
+        privacyNote:
+          "Members see this channel's name, filters and member list. The snippets themselves are visible to every VERDAD user.",
+        empty: 'Only you can see this channel.'
+      },
+      publish: {
+        title: (name: string) => `Publish "${name}"?`,
+        body: 'Every VERDAD admin will see it under Published. It is not shown on the public front page yet.',
+        warning: 'Its feed is unreviewed, machine-flagged content.',
+        unpublishTitle: (name: string) => `Unpublish "${name}"?`,
+        unpublishBody: 'Only you and its members will see it.',
+        unpublishBodyModerator: 'Only its owner and members will see it.'
+      },
+      delete: {
+        title: (name: string) => `Delete "${name}"?`,
+        body: 'The channel, its member list and digest settings are removed. Snippets and stars are not affected.',
+        confirm: 'Delete'
+      },
+      leave: {
+        title: (name: string) => `Leave "${name}"?`,
+        body: 'You will no longer see this channel unless the owner adds you again.',
+        confirm: 'Leave'
+      },
+      digest: {
+        title: 'Email digest',
+        description: 'Choose how often you want a summary of this channel by email.',
+        frequency: 'Send me',
+        off: 'Off',
+        daily: 'Daily',
+        weekly: 'Weekly',
+        weekday: 'Day',
+        weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        include: 'Include',
+        starredAndNew: 'Starred and new snippets',
+        starredOnly: 'Starred only',
+        previewOnly: 'Preview only. VERDAD does not send this email yet.',
+        preview: 'Preview',
+        subjectLabel: 'Subject:',
+        chooseFrequency: 'Choose Daily or Weekly to see what you would get.',
+        subject: (name: string, starred: number, fresh: number, period: string) =>
+          `${name}: ${starred} starred, ${fresh} new ${period}`,
+        subjectStarredOnly: (name: string, starred: number, period: string) => `${name}: ${starred} starred ${period}`,
+        periodDaily: 'today',
+        periodWeekly: 'this week',
+        sectionStarred: 'Starred by the team',
+        sectionNew: (period: string) => `New ${period}`,
+        more: (n: number) => `and ${n} more`,
+        open: 'Open channel in VERDAD',
+        empty: 'Nothing new in this period. No email would be sent.',
+        error: 'Could not build the preview. You can still save your settings.',
+        save: 'Save'
+      },
+      toast: {
+        created: 'Channel saved.',
+        updated: 'Changes saved.',
+        deleted: 'Channel deleted.',
+        published: 'Channel published.',
+        unpublished: 'Channel is no longer published.',
+        memberAdded: (name: string) => `${name} can now see this channel.`,
+        memberRemoved: (name: string) => `${name} was removed.`,
+        left: 'You left the channel.',
+        digestSaved: 'Digest settings saved.'
+      },
+      errors: {
+        noAccount: 'No VERDAD account uses that email.',
+        alreadyMember: 'That person is already in this channel.',
+        ownerSelf: 'You already own this channel.',
+        limit: 'You have reached the limit of 50 channels.',
+        memberLimit: 'This channel has reached the limit of 50 members.',
+        invalidFilters:
+          'These filters could not be saved. Remove any label or source that no longer exists and try again.',
+        adminOnly: 'Channels are open to admins only for now.',
+        notFound: 'This channel does not exist or you do not have access to it.',
+        ownerOnly: 'Only the owner of this channel can do that.',
+        notMember: 'That person is not in this channel any more.',
+        nameLength: 'Use a name of 1 to 80 characters.',
+        descriptionLength: 'Use 500 characters or fewer for the description.',
+        searchTooLong: 'The search term is too long. Use 200 characters or fewer.',
+        invalidSettings: 'That setting is not valid. Reload the page and try again.',
+        generic: 'Something went wrong. Try again.',
+        emailRequired: 'Enter an email address.'
+      }
+    }
+    // --- End channels mode ---
   },
   spanish: {
     filters: 'Filtros',
@@ -638,7 +833,203 @@ export const translations = {
         resolveUpstream: 'No pudimos abrir ese enlace. Revísalo o inténtalo de nuevo en unos minutos.',
         signedOut: 'Tu sesión terminó. Vuelve a iniciar sesión e inténtalo de nuevo.'
       }
-    }
+    },
     // --- End source admin page ---
+    // --- Channels mode (admin-only in v1) ---
+    adminOnly: 'Esta página es solo para administradores.',
+    channels: {
+      modeLabel: 'Modo de la barra lateral',
+      modeFilters: 'Filtros',
+      modeChannels: 'Canales',
+      title: 'Canales',
+      new: 'Nuevo',
+      newChannelLabel: 'Nuevo canal',
+      newHint: 'Elige tus filtros y luego Guardar como canal.',
+      groups: {
+        mine: 'Mis canales',
+        shared: 'Compartidos conmigo',
+        published: 'Publicados'
+      },
+      newCount: (n: number) => (n === 1 ? '1 nuevo' : `${n} nuevos`),
+      newCountMax: 'Más de 20 nuevos',
+      notOpened: 'Aún sin abrir',
+      newPill: 'Nuevo',
+      earlier: 'Anteriores',
+      saveAs: 'Guardar como canal',
+      saveAsDisabled: 'Elige al menos un filtro primero.',
+      editing: (name: string) => `Editando los filtros de "${name}"`,
+      editingLabel: 'Editando los filtros de',
+      saveChanges: 'Guardar cambios',
+      cancel: 'Cancelar',
+      done: 'Listo',
+      saving: 'Guardando...',
+      loading: 'Cargando el canal...',
+      visibility: {
+        private: 'Privado',
+        shared: (n: number) => `Compartido · ${n} ${n === 1 ? 'miembro' : 'miembros'}`,
+        published: 'Publicado'
+      },
+      by: (name: string) => `de ${name}`,
+      actions: {
+        editFilters: 'Editar filtros',
+        share: 'Compartir',
+        publish: 'Publicar',
+        unpublish: 'Dejar de publicar',
+        digest: 'Resumen por correo',
+        rename: 'Cambiar nombre',
+        delete: 'Eliminar canal',
+        leave: 'Salir del canal',
+        more: (name: string) => `Más acciones para ${name}`
+      },
+      filterSummaryLabel: 'Filtros de este canal',
+      chip: {
+        label: (text: string) => `Etiqueta: ${text}`,
+        search: (text: string) => `Búsqueda: "${text}"`,
+        noFilters: 'Todos los fragmentos',
+        missing: 'ya no está en VERDAD'
+      },
+      drift: (n: number) =>
+        n === 1
+          ? '1 valor guardado ya no existe. Revisa los filtros.'
+          : `${n} valores guardados ya no existen. Revisa los filtros.`,
+      starred: {
+        title: (n: number) => `Destacados por el equipo (${n})`,
+        help: 'Fragmentos de este canal que algún miembro marcó con estrella.',
+        helpLabel: 'Sobre esta sección',
+        by: (names: string) => `Destacado por ${names}`,
+        showAll: (n: number) => `Ver los ${n}`,
+        showLess: 'Ver menos',
+        empty: 'Aún no hay destacados. Marca un fragmento con estrella para que el equipo lo vea aquí.',
+        error: 'No se pudieron cargar los destacados.'
+      },
+      feed: {
+        title: (n: string) => `Todos los fragmentos (${n})`,
+        titleNoCount: 'Todos los fragmentos',
+        sortedBy: (order: string) => `Orden: ${order}`,
+        empty: 'Ningún fragmento coincide todavía con los filtros de este canal.',
+        emptyOwnerHint: 'Puede que los filtros sean demasiado estrictos.'
+      },
+      list: {
+        empty: 'Aún no hay canales. Un canal es un conjunto de filtros guardado que puedes compartir con tu equipo.',
+        emptyAction: 'Ir a los filtros',
+        error: 'No se pudieron cargar los canales.'
+      },
+      pick: 'Elige un canal para ver sus fragmentos.',
+      notFound: 'Este canal no existe o no tienes acceso.',
+      backToList: 'Volver a los canales',
+      form: {
+        createTitle: 'Guardar como canal',
+        editTitle: 'Detalles del canal',
+        createDescription: 'Ponle nombre a estos filtros para seguirlos como un canal.',
+        editDescription: 'Cambia el nombre y la descripción. Usa Editar filtros para cambiar lo que sigue el canal.',
+        name: 'Nombre',
+        namePlaceholder: 'Por ejemplo: Inmigración en Miami',
+        description: 'Descripción',
+        descriptionHelp: 'Una o dos frases sobre lo que sigue este canal.',
+        filtersSaved: 'Se guardarán estos filtros:',
+        matches: (n: string) => `${n} fragmentos coinciden ahora mismo.`,
+        personalNote: 'Los filtros "por mí" y "por otros" son personales y no se guardan.',
+        save: 'Guardar canal',
+        nameRequired: 'Ponle un nombre al canal.',
+        nameTooLong: 'Usa 80 caracteres o menos.',
+        descriptionTooLong: 'Usa 500 caracteres o menos.'
+      },
+      share: {
+        title: (name: string) => `Compartir "${name}"`,
+        description: 'Añade personas con el correo de su cuenta de VERDAD.',
+        email: 'Correo electrónico',
+        add: 'Añadir',
+        needsAccount: 'La persona necesita una cuenta de VERDAD.',
+        owner: 'Propietario',
+        you: 'Tú',
+        membersLabel: 'Personas en este canal',
+        remove: (name: string) => `Quitar a ${name}`,
+        removeShort: 'Quitar',
+        noAccessYet: 'Aún sin acceso',
+        noAccessHelp: 'Por ahora los canales son solo para administradores.',
+        privacyNote:
+          'Los miembros ven el nombre, los filtros y la lista de miembros de este canal. Los fragmentos ya son visibles para todos los usuarios de VERDAD.',
+        empty: 'Solo tú puedes ver este canal.'
+      },
+      publish: {
+        title: (name: string) => `¿Publicar "${name}"?`,
+        body: 'Todos los administradores de VERDAD lo verán en Publicados. Todavía no se muestra en la portada pública.',
+        warning: 'Su contenido fue marcado por una máquina y no ha sido revisado.',
+        unpublishTitle: (name: string) => `¿Dejar de publicar "${name}"?`,
+        unpublishBody: 'Solo tú y sus miembros lo verán.',
+        unpublishBodyModerator: 'Solo su propietario y sus miembros lo verán.'
+      },
+      delete: {
+        title: (name: string) => `¿Eliminar "${name}"?`,
+        body: 'Se eliminan el canal, su lista de miembros y la configuración del resumen. Los fragmentos y las estrellas no cambian.',
+        confirm: 'Eliminar'
+      },
+      leave: {
+        title: (name: string) => `¿Salir de "${name}"?`,
+        body: 'Ya no verás este canal, salvo que el propietario te vuelva a añadir.',
+        confirm: 'Salir'
+      },
+      digest: {
+        title: 'Resumen por correo',
+        description: 'Elige cada cuánto quieres recibir un resumen de este canal por correo.',
+        frequency: 'Enviarme',
+        off: 'Nunca',
+        daily: 'Cada día',
+        weekly: 'Cada semana',
+        weekday: 'Día',
+        weekdays: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+        include: 'Incluir',
+        starredAndNew: 'Destacados y fragmentos nuevos',
+        starredOnly: 'Solo destacados',
+        previewOnly: 'Solo vista previa. VERDAD todavía no envía este correo.',
+        preview: 'Vista previa',
+        subjectLabel: 'Asunto:',
+        chooseFrequency: 'Elige Cada día o Cada semana para ver lo que recibirías.',
+        subject: (name: string, starred: number, fresh: number, period: string) =>
+          `${name}: ${starred} destacados, ${fresh} nuevos ${period}`,
+        subjectStarredOnly: (name: string, starred: number, period: string) =>
+          `${name}: ${starred} destacados ${period}`,
+        periodDaily: 'hoy',
+        periodWeekly: 'esta semana',
+        sectionStarred: 'Destacados por el equipo',
+        sectionNew: (period: string) => `Nuevos ${period}`,
+        more: (n: number) => `y ${n} más`,
+        open: 'Abrir el canal en VERDAD',
+        empty: 'No hay novedades en este periodo. No se enviaría ningún correo.',
+        error: 'No se pudo crear la vista previa. Puedes guardar la configuración igualmente.',
+        save: 'Guardar'
+      },
+      toast: {
+        created: 'Canal guardado.',
+        updated: 'Cambios guardados.',
+        deleted: 'Canal eliminado.',
+        published: 'Canal publicado.',
+        unpublished: 'El canal ya no está publicado.',
+        memberAdded: (name: string) => `${name} ya puede ver este canal.`,
+        memberRemoved: (name: string) => `Se quitó a ${name}.`,
+        left: 'Saliste del canal.',
+        digestSaved: 'Configuración del resumen guardada.'
+      },
+      errors: {
+        noAccount: 'Ninguna cuenta de VERDAD usa ese correo.',
+        alreadyMember: 'Esa persona ya está en este canal.',
+        ownerSelf: 'Ya eres propietario de este canal.',
+        limit: 'Llegaste al límite de 50 canales.',
+        memberLimit: 'Este canal llegó al límite de 50 miembros.',
+        invalidFilters:
+          'No se pudieron guardar estos filtros. Quita las etiquetas o fuentes que ya no existen e inténtalo de nuevo.',
+        adminOnly: 'Por ahora los canales son solo para administradores.',
+        notFound: 'Este canal no existe o no tienes acceso.',
+        ownerOnly: 'Solo el propietario de este canal puede hacer eso.',
+        notMember: 'Esa persona ya no está en este canal.',
+        nameLength: 'Usa un nombre de 1 a 80 caracteres.',
+        descriptionLength: 'Usa 500 caracteres o menos en la descripción.',
+        searchTooLong: 'El término de búsqueda es demasiado largo. Usa 200 caracteres o menos.',
+        invalidSettings: 'Esa opción no es válida. Vuelve a cargar la página e inténtalo de nuevo.',
+        generic: 'Algo salió mal. Inténtalo de nuevo.',
+        emailRequired: 'Escribe un correo electrónico.'
+      }
+    }
+    // --- End channels mode ---
   }
 }
