@@ -18,6 +18,7 @@ import type { SourceStatsRow } from '@/types/sourceAdmin'
 import { getErrorMessage, translateSourceError } from '@/utils/errors'
 import type { SortKey, StatusAction } from '@/utils/sourceAdmin'
 import { filterSourceRows, needsAttention, sortSourceRows } from '@/utils/sourceAdmin'
+import PrimaryButton from '@/components/source-admin/PrimaryButton'
 
 const EMPTY_ROWS: SourceStatsRow[] = []
 
@@ -104,10 +105,10 @@ const SourceAdmin = () => {
             <p className='text-sm text-muted-foreground'>{ta.intro}</p>
           </div>
           <div className='flex flex-wrap gap-2'>
-            <Button type='button' onClick={() => setAddOpen(true)}>
+            <PrimaryButton type='button' onClick={() => setAddOpen(true)}>
               <Plus className='mr-1 h-4 w-4' aria-hidden />
               {ta.addFeed}
-            </Button>
+            </PrimaryButton>
             <Button type='button' variant='outline' className='bg-background' onClick={() => setSuggestOpen(true)}>
               {ta.suggestStation}
             </Button>

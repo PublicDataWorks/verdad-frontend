@@ -22,6 +22,7 @@ import type { StatusAction } from '@/utils/sourceAdmin'
 import { REASON_MAX_LENGTH, STATUS_FOR_ACTION, validateReason } from '@/utils/sourceAdmin'
 import FieldError from './FieldError'
 import FormAlert from './FormAlert'
+import PrimaryButton from './PrimaryButton'
 
 export interface StatusTarget {
   row: SourceStatsRow
@@ -169,9 +170,9 @@ const SourceStatusDialog = ({ target, onClose }: SourceStatusDialogProps) => {
                 <Button type='button' variant='outline' disabled={isPending} onClick={onClose}>
                   {c.cancel}
                 </Button>
-                <Button type='submit' disabled={isPending} aria-busy={isPending}>
+                <PrimaryButton type='submit' disabled={isPending} aria-busy={isPending}>
                   {isPending ? c.saving : confirmLabel}
-                </Button>
+                </PrimaryButton>
               </>
             )}
           </DialogFooter>

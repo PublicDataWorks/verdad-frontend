@@ -24,6 +24,7 @@ import FieldError from './FieldError'
 import FormAlert from './FormAlert'
 import LanguagePicker from './LanguagePicker'
 import StateInput from './StateInput'
+import PrimaryButton from './PrimaryButton'
 
 const EMPTY_FORM: SuggestStationForm = {
   displayName: '',
@@ -228,9 +229,9 @@ const SuggestStationDialog = ({ open, onOpenChange, onSuggested }: SuggestStatio
             <Button type='button' variant='outline' disabled={isPending} onClick={() => onOpenChangeAndReset(false)}>
               {s.cancel}
             </Button>
-            <Button type='submit' disabled={isPending} aria-busy={isPending}>
+            <PrimaryButton type='submit' disabled={isPending} aria-busy={isPending}>
               {isPending ? t.change.saving : s.submit}
-            </Button>
+            </PrimaryButton>
           </DialogFooter>
         </form>
       </DialogContent>
