@@ -14,15 +14,21 @@ import type { PoliticalSpectrum, SnippetFilters } from '@/hooks/useSnippetFilter
 import { useSnippets } from '@/hooks/useSnippets'
 import { useEffect, useRef } from 'react'
 import { PAGE_SIZE } from '@/constants'
+import { useResolvedFilters } from '@/hooks/useResolvedFilters'
+import { SOURCE_TYPES } from '@/types/source'
+import type { SourceType } from '@/types/source'
+import { sourceTypeOf } from '@/utils/sourceFilter'
+import { SOURCE_TYPE_ICONS, SourceTypeIcon } from './SourceBadge'
 
 export default function Sidebar() {
   const { setShowSidebar } = useSidebar()
-  const { filters, setFilter, clearAll, isEmpty } = useSnippetFilters()
+  const { filters, setFilter, setFilters, clearAll, isEmpty } = useSnippetFilters()
 
   const {
     languages: selectedLanguages,
     states: selectedStates,
     sources: selectedSources,
+    sourceTypes: selectedSourceTypes,
     labeledBy: selectedLabeledBy,
     starredBy: selectedStarredBy,
     upvotedBy: selectedUpvotedBy,
@@ -42,12 +48,24 @@ export default function Sidebar() {
 
   const { languages = [], states = [], sources = [], labels = { items: [] } } = data || {}
 
+  // Source types: a chip for each type that has sources, none when everything is radio (nothing to pick).
+  const availableSourceTypes = SOURCE_TYPES.filter(type => sources.some(option => sourceTypeOf(option) === type))
+  const showSourceTypeChips = availableSourceTypes.some(type => type !== 'radio')
+  // Stable sort: radio, YouTube, podcast, keeping the backend's order within a type.
+  const sourceOptions = sources
+    .filter(option => selectedSourceTypes.length === 0 || selectedSourceTypes.includes(sourceTypeOf(option)))
+    .map(option => ({ ...option, icon: SOURCE_TYPE_ICONS[sourceTypeOf(option)] }))
+    .sort((a, b) => SOURCE_TYPES.indexOf(sourceTypeOf(a)) - SOURCE_TYPES.indexOf(sourceTypeOf(b)))
+
+  const { filters: queryFilters, isReady: filtersReady } = useResolvedFilters(language)
+
   const { data: snippetData, isLoading } = useSnippets({
     pageSize: PAGE_SIZE,
-    filters,
+    filters: queryFilters,
     language,
     orderBy: filters.order_by || 'latest',
-    searchTerm: filters.searchTerm || ''
+    searchTerm: filters.searchTerm || '',
+    enabled: filtersReady
   })
 
   const lastValueRef = useRef(0)
@@ -73,6 +91,19 @@ export default function Sidebar() {
     }
     const newValues = Array.from(currentSet)
     setFilter(category, newValues)
+  }
+
+  // Picking types also drops selected sources of other types, in the same URL update.
+  const handleSourceTypeToggle = (type: SourceType) => {
+    const nextTypes = selectedSourceTypes.includes(type)
+      ? selectedSourceTypes.filter(selected => selected !== type)
+      : [...selectedSourceTypes, type]
+    const typeOfCode = new Map(sources.map(option => [option.value, sourceTypeOf(option)]))
+    const nextSources =
+      nextTypes.length === 0
+        ? selectedSources
+        : selectedSources.filter(code => nextTypes.includes(typeOfCode.get(code) ?? 'radio'))
+    setFilters({ sourceTypes: nextTypes, sources: nextSources })
   }
 
   const handlePoliticalSpectrumChange = (value: PoliticalSpectrum | undefined) => {
@@ -131,8 +162,21 @@ export default function Sidebar() {
           />
 
           <h3 className='mb-2 mt-6 font-medium text-text-primary'>{t.source}</h3>
+          {showSourceTypeChips && (
+            <div role='group' aria-label={t.sources.typeFilterLabel} className='mb-2 flex flex-wrap gap-2'>
+              {availableSourceTypes.map(type => (
+                <RoundedToggleButton
+                  key={`source-type-${type}`}
+                  label={t.sources.type[type]}
+                  icon={<SourceTypeIcon type={type} className='mr-1' />}
+                  isActive={selectedSourceTypes.includes(type)}
+                  onClick={() => handleSourceTypeToggle(type)}
+                />
+              ))}
+            </div>
+          )}
           <MultiSelect
-            options={sources}
+            options={sourceOptions}
             onValueChange={values => setFilter('sources', values)}
             value={selectedSources}
             placeholder={t.selectSources}
