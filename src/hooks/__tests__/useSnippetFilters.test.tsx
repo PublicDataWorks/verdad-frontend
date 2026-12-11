@@ -63,3 +63,48 @@ describe('useSnippetFilters', () => {
     expect(result.current.search).toBe('?order_by=comments&searchTerm=border')
   })
 })
+
+describe('useSnippetFilters sourceTypes', () => {
+  it('parses known source types and drops unknown ones', () => {
+    const { result } = renderHook(useFiltersWithLocation, {
+      wrapper: withRouter('/search?sourceTypes=podcast,tv,youtube,podcast')
+    })
+
+    expect(result.current.filters.sourceTypes).toEqual(['youtube', 'podcast'])
+    expect(result.current.isEmpty()).toBe(false)
+  })
+
+  it('reads a missing param as no types', () => {
+    const { result } = renderHook(useFiltersWithLocation, { wrapper: withRouter('/search') })
+
+    expect(result.current.filters.sourceTypes).toEqual([])
+    expect(result.current.isEmpty()).toBe(true)
+  })
+
+  it('serializes source types only when non-empty', () => {
+    const { result } = renderHook(useFiltersWithLocation, { wrapper: withRouter('/search') })
+
+    act(() => {
+      result.current.setFilters({ sourceTypes: ['youtube'], sources: ['VOZMEDIA'] })
+    })
+    expect(result.current.search).toBe('?sources=VOZMEDIA&sourceTypes=youtube')
+
+    act(() => {
+      result.current.setFilters({ sourceTypes: [], sources: [] })
+    })
+    expect(result.current.search).toBe('')
+  })
+
+  it('clearAll removes source types', () => {
+    const { result } = renderHook(useFiltersWithLocation, {
+      wrapper: withRouter('/search?sourceTypes=youtube&order_by=comments')
+    })
+
+    act(() => {
+      result.current.clearAll()
+    })
+
+    expect(result.current.filters.sourceTypes).toEqual([])
+    expect(result.current.search).toBe('?order_by=comments')
+  })
+})

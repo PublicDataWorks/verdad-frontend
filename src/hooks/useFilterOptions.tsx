@@ -1,10 +1,16 @@
 // src/hooks/useFilters.ts
 import { useQuery } from '@tanstack/react-query'
 import { timedRpc } from '@/lib/timedRpc'
+import type { SourceType } from '@/types/source'
 
 export interface FilterOption {
   label: string
   value: string
+}
+
+/** A Source filter option. `type` is missing on backends older than VER-526; read it as 'radio'. */
+export interface SourceFilterOption extends FilterOption {
+  type?: SourceType
 }
 
 export interface LabelsResponse {
@@ -17,7 +23,7 @@ export interface LabelsResponse {
 export interface FilteringOptions {
   labels: LabelsResponse
   states: FilterOption[]
-  sources: FilterOption[]
+  sources: SourceFilterOption[]
   labeledBy: FilterOption[]
   languages: FilterOption[]
   starredBy: FilterOption[]
