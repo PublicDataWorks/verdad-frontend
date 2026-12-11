@@ -6,6 +6,7 @@ import HeaderBar from '../components/HeaderBar'
 import supabase from '../lib/supabase'
 import { fetchLiveblocksAuth } from '@/lib/liveblocksAuth'
 import { useUsers } from '@/hooks/useUsers'
+import { Toaster } from '@/components/ui/toaster'
 
 const AuthenticatedLayout: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null)
@@ -84,6 +85,7 @@ const AuthenticatedLayout: React.FC = () => {
         <div className='flex-grow overflow-hidden'>
           <Outlet />
         </div>
+        <Toaster />
       </div>
     </LiveblocksProvider>
   )

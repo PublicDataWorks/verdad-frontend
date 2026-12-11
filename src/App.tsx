@@ -21,7 +21,8 @@ import {
   PUBLIC_SNIPPET_PATH,
   SEARCH_PATH,
   SNIPPET_DETAIL_PATH,
-  SIGNUP_PATH
+  SIGNUP_PATH,
+  ADMIN_SOURCES_PATH
 } from './constants/routes'
 import { ResetPassword } from './components/ResetPassword'
 import { SidebarProvider } from './providers/sidebar'
@@ -33,6 +34,8 @@ import { AudioProvider } from './providers/audio'
 import { ThemeProvider } from './providers/theme'
 import { TooltipProvider } from './components/ui/tooltip'
 import PostHogProvider from './providers/posthog'
+import AdminRoute from './components/AdminRoute'
+import SourceAdmin from './pages/SourceAdmin'
 
 const queryClient = new QueryClient()
 
@@ -58,6 +61,9 @@ export default function App(): ReactElement {
                         <Route element={<AuthenticatedLayout />}>
                           <Route path={SEARCH_PATH} element={<SearchInterface />} />
                           <Route path={SNIPPET_DETAIL_PATH} element={<SnippetDetail />} />
+                          <Route element={<AdminRoute />}>
+                            <Route path={ADMIN_SOURCES_PATH} element={<SourceAdmin />} />
+                          </Route>
                         </Route>
                         <Route path='*' element={<LandingPage />} />
                       </Routes>
