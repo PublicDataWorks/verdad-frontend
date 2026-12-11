@@ -2,11 +2,17 @@
 
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Info, LogOut, Menu } from 'lucide-react'
+import { Info, LogOut, Menu, RadioTower } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import InboxPopover from './InboxPopover'
 import { useAuth } from '@/providers/auth'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import supabase from '@/lib/supabase'
 import { useLanguage } from '../providers/language'
 import { translations } from '@/constants/translations'
@@ -16,6 +22,8 @@ import { useSidebar } from '@/providers/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { ModeToggle } from './ui/mode-toggle'
+import { useIsAdmin } from '@/hooks/usePermission'
+import { ADMIN_SOURCES_PATH } from '@/constants/routes'
 
 const HeaderBar: React.FC = () => {
   const { pathname } = useLocation()
@@ -24,6 +32,7 @@ const HeaderBar: React.FC = () => {
   const { showSidebar, setShowSidebar } = useSidebar()
 
   const { mutate: toggleWelcomeCard } = useToggleWelcomeCard()
+  const { data: isAdmin } = useIsAdmin()
 
   const t = translations[language]
   const showInfoIcon = !user?.user_metadata?.dismiss_welcome_card
@@ -37,7 +46,7 @@ const HeaderBar: React.FC = () => {
   return (
     <header className='flex items-center justify-between bg-gradient-to-r from-background-header-from to-background-header-to px-8 py-2'>
       <div className='flex items-center gap-4'>
-        {!pathname.includes('snippet') && (
+        {!pathname.includes('snippet') && !pathname.startsWith('/admin') && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant='ghost' size='icon' className='shrink-0' onClick={() => setShowSidebar(!showSidebar)}>
@@ -103,6 +112,17 @@ const HeaderBar: React.FC = () => {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align='end' className='w-48'>
+            {isAdmin === true && (
+              <>
+                <DropdownMenuItem asChild className='cursor-pointer'>
+                  <Link to={ADMIN_SOURCES_PATH}>
+                    <RadioTower className='mr-2 h-4 w-4' aria-hidden />
+                    <span>{t.manageSources}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuItem className='cursor-pointer' onClick={handleLogout}>
               <LogOut className='mr-2 h-4 w-4' />
               <span>{t.logOut}</span>

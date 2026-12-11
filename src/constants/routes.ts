@@ -10,6 +10,8 @@ const PUBLIC_SNIPPET_PATH = '/p/:snippetId'
 const SEARCH_PATH = '/search'
 const SNIPPET_DETAIL_PATH = '/snippet/:snippetId'
 const SIGNUP_PATH = '/signup'
+// Admin only (VER-529)
+const ADMIN_SOURCES_PATH = '/admin/sources'
 
 export {
   LOGIN_PATH,
@@ -23,5 +25,6 @@ export {
   PUBLIC_SNIPPET_PATH,
   SEARCH_PATH,
   SNIPPET_DETAIL_PATH,
-  SIGNUP_PATH
+  SIGNUP_PATH,
+  ADMIN_SOURCES_PATH
 }
