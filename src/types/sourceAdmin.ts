@@ -2,13 +2,12 @@
 // (get_source_stats) and `claude/ver-529-feed-admin-rpcs` (admin_* RPCs, get_source_changes) and the
 // `POST /api/feed-sources/resolve` endpoint of the backend server. Nothing validates them at runtime.
 
-// Same union as `SourceType` in `src/types/source.ts` (VER-526); kept here so this file stands alone until both land.
-export type SourceType = 'radio' | 'youtube' | 'podcast'
+import type { SourceType } from './source'
+
 export type FeedSourceType = Exclude<SourceType, 'radio'>
 export type SourceStatus = 'candidate' | 'probation' | 'active' | 'paused' | 'retired'
 export type AdminSettableStatus = 'active' | 'paused' | 'retired'
 
-export const ADMIN_SOURCE_TYPES: readonly SourceType[] = ['radio', 'youtube', 'podcast']
 export const SOURCE_STATUSES: readonly SourceStatus[] = ['active', 'probation', 'candidate', 'paused', 'retired']
 /** Daily audio cap `admin_add_feed_source` gives every new YouTube channel or podcast. Only PDW can raise it. */
 export const FEED_DEFAULT_CAP_HOURS = 4

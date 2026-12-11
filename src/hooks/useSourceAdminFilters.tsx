@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import type { SourceStatus, SourceType } from '@/types/sourceAdmin'
-import { ADMIN_SOURCE_TYPES, SOURCE_STATUSES } from '@/types/sourceAdmin'
+import type { SourceType } from '@/types/source'
+import { SOURCE_TYPES } from '@/types/source'
+import type { SourceStatus } from '@/types/sourceAdmin'
+import { SOURCE_STATUSES } from '@/types/sourceAdmin'
 import type { SortDir, SortKey, StatsWindow } from '@/utils/sourceAdmin'
 
 export interface SourceAdminFilters {
@@ -34,7 +36,7 @@ const pick = <T extends string>(allowed: readonly T[], value: string | null): T 
 
 export const parseSourceAdminParams = (params: URLSearchParams): SourceAdminFilters => ({
   q: params.get('q') ?? '',
-  type: pick(ADMIN_SOURCE_TYPES, params.get('type')),
+  type: pick(SOURCE_TYPES, params.get('type')),
   status: pick(SOURCE_STATUSES, params.get('status')),
   attention: params.get('attention') === '1',
   sort: pick(SORT_KEYS, params.get('sort')) ?? SOURCE_ADMIN_DEFAULTS.sort,

@@ -14,8 +14,10 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { translations } from '@/constants/translations'
 import type { SourceAdminFilters } from '@/hooks/useSourceAdminFilters'
 import type { Language } from '@/providers/language'
-import type { SourceStatus, SourceType } from '@/types/sourceAdmin'
-import { ADMIN_SOURCE_TYPES, SOURCE_STATUSES } from '@/types/sourceAdmin'
+import type { SourceType } from '@/types/source'
+import { SOURCE_TYPES } from '@/types/source'
+import type { SourceStatus } from '@/types/sourceAdmin'
+import { SOURCE_STATUSES } from '@/types/sourceAdmin'
 
 const SEARCH_DEBOUNCE_MS = 200
 
@@ -70,7 +72,7 @@ const SourceAdminToolbar = ({
           isActive={filters.type === null}
           onClick={() => onFiltersChange({ type: null })}
         />
-        {ADMIN_SOURCE_TYPES.map(type => (
+        {SOURCE_TYPES.map(type => (
           <RoundedToggleButton
             key={type}
             label={`${t.type[type]} (${typeCounts[type]})`}

@@ -1,6 +1,6 @@
 import { Podcast, Radio, Youtube } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { SourceType } from '@/types/sourceAdmin'
+import type { SourceType } from '@/types/source'
 
 const ICONS = { radio: Radio, youtube: Youtube, podcast: Podcast } as const
 

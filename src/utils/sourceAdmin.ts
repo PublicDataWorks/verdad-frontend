@@ -1,5 +1,6 @@
 import type { Language } from '@/providers/language'
-import type { SourceStatsRow, SourceStatus, SourceType } from '@/types/sourceAdmin'
+import type { SourceType } from '@/types/source'
+import type { SourceStatsRow, SourceStatus } from '@/types/sourceAdmin'
 import { SOURCE_STATUSES } from '@/types/sourceAdmin'
 
 // ---------------------------------------------------------------------------------------------------------------
