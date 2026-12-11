@@ -4,6 +4,7 @@ import { ConfidenceChart } from '@/components/ui/ConfidenceScoreBar'
 import { Language } from '@/providers/language'
 import { translations } from '@/constants/translations'
 import type { AudioFileInfo, ConfidenceScores } from '@/types/snippet'
+import type { SnippetSource } from '@/types/source'
 
 // The subset of snippet fields the subtitle needs; accepts Snippet and PublicSnippetData.
 export interface SubtitleSnippet {
@@ -13,13 +14,35 @@ export interface SubtitleSnippet {
   confidence_scores?: Pick<ConfidenceScores, 'level'> | null
 }
 
-export function getSnippetSubtitle(snippet: SubtitleSnippet | null | undefined, language: Language): JSX.Element {
-  const parts = [
+const formatDateTime = (iso: string | null | undefined) => (iso ? format(new Date(iso), 'MMM d, yyyy HH:mm zzz') : null)
+
+/**
+ * Without a source, or for radio: name, code, state, recorded date. For YouTube and podcast clips the code is
+ * dropped (it repeats the name) and the date is the original's publish time when known, because `recorded_at`
+ * on a feed clip is not when the piece was published.
+ */
+const subtitleParts = (snippet: SubtitleSnippet | null | undefined, source: SnippetSource | undefined) => {
+  if (source && source.source_type !== 'radio') {
+    return [
+      source.source_name,
+      snippet?.audio_file?.location_state,
+      formatDateTime(source.published_at ?? snippet?.recorded_at)
+    ]
+  }
+  return [
     snippet?.audio_file?.radio_station_name,
     snippet?.audio_file?.radio_station_code,
     snippet?.audio_file?.location_state,
-    snippet?.recorded_at ? format(new Date(snippet.recorded_at), 'MMM d, yyyy HH:mm zzz') : null
-  ].filter(Boolean)
+    formatDateTime(snippet?.recorded_at)
+  ]
+}
+
+export function getSnippetSubtitle(
+  snippet: SubtitleSnippet | null | undefined,
+  language: Language,
+  source?: SnippetSource
+): JSX.Element {
+  const parts = subtitleParts(snippet, source).filter(Boolean)
 
   // Get the political label
   const score = snippet?.political_leaning?.score

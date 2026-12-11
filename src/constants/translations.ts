@@ -89,7 +89,25 @@ export const translations = {
     snippetsInPeriod: 'snippets',
     vsPreviousPeriod: 'vs previous period',
     topicNotFound: 'Topic not found',
-    errorLoadingTopic: 'Unable to load topic details'
+    errorLoadingTopic: 'Unable to load topic details',
+    // Where a clip came from (VER-526)
+    sources: {
+      type: {
+        radio: 'Radio',
+        youtube: 'YouTube',
+        podcast: 'Podcast'
+      },
+      typeFilterLabel: 'Type of source',
+      watchOnYoutube: 'Watch on YouTube',
+      watchOnYoutubeAt: (time: string) => `Watch on YouTube at ${time}`,
+      openEpisode: 'Open episode',
+      clipStartsAt: (time: string) => `clip starts at ${time}`,
+      clipStartsAtSentence: (time: string) => `This clip starts at ${time} in the episode.`,
+      fromVideo: (title: string) => `From the video "${title}"`,
+      fromEpisode: (title: string) => `From the episode "${title}"`,
+      publishedOn: (date: string) => `published ${date}`,
+      opensInNewTab: 'opens in a new tab'
+    }
   },
   spanish: {
     filters: 'Filtros',
@@ -181,6 +199,24 @@ export const translations = {
     snippetsInPeriod: 'fragmentos',
     vsPreviousPeriod: 'vs período anterior',
     topicNotFound: 'Tema no encontrado',
-    errorLoadingTopic: 'No se pudo cargar el tema'
+    errorLoadingTopic: 'No se pudo cargar el tema',
+    // Where a clip came from (VER-526)
+    sources: {
+      type: {
+        radio: 'Radio',
+        youtube: 'YouTube',
+        podcast: 'Pódcast'
+      },
+      typeFilterLabel: 'Tipo de fuente',
+      watchOnYoutube: 'Ver en YouTube',
+      watchOnYoutubeAt: (time: string) => `Ver en YouTube desde ${time}`,
+      openEpisode: 'Abrir episodio',
+      clipStartsAt: (time: string) => `el fragmento empieza en ${time}`,
+      clipStartsAtSentence: (time: string) => `Este fragmento empieza en ${time} del episodio.`,
+      fromVideo: (title: string) => `Del video "${title}"`,
+      fromEpisode: (title: string) => `Del episodio "${title}"`,
+      publishedOn: (date: string) => `publicado el ${date}`,
+      opensInNewTab: 'se abre en una pestaña nueva'
+    }
   }
 }
