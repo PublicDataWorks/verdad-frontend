@@ -1,25 +1,11 @@
 import type { Language } from '@/providers/language'
 import type { SourceType } from '@/types/source'
+import { safeExternalUrl } from './sourceLink'
 import type { SourceStatsRow, SourceStatus } from '@/types/sourceAdmin'
 import { SOURCE_STATUSES } from '@/types/sourceAdmin'
 
 // ---------------------------------------------------------------------------------------------------------------
 // Links
-
-/**
- * The URL if it is an absolute http(s) link, else null. Homepages and feed links come from third parties, so this
- * keeps `javascript:` and `data:` links off the page. Same rule as `safeExternalUrl` in `utils/sourceLink.ts`
- * (VER-526); merge the two once both land.
- */
-export function safeExternalUrl(url: string | null | undefined): string | null {
-  if (!url) return null
-  try {
-    const { protocol } = new URL(url)
-    return protocol === 'http:' || protocol === 'https:' ? url : null
-  } catch {
-    return null
-  }
-}
 
 export type LinkKind = 'youtube' | 'podcast' | 'unknown'
 
@@ -310,14 +296,3 @@ export function formatHours(hours: number, language: Language): string {
 /** 1234.5 -> "1,234.5" (en) / "1234,5" (es) with at most one decimal. */
 export const formatNumber = (value: number, language: Language): string =>
   new Intl.NumberFormat(language === 'spanish' ? 'es' : 'en', { maximumFractionDigits: 1 }).format(value)
-
-/** 754 -> "12:34", 4360 -> "1:12:40". Null for a missing or negative value. */
-export function formatDuration(seconds: number | null | undefined): string | null {
-  if (seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return null
-  const total = Math.floor(seconds)
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
-}

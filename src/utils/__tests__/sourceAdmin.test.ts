@@ -6,10 +6,8 @@ import {
   detectLinkKind,
   filterSourceRows,
   findExistingSource,
-  formatDuration,
   formatHours,
   getSourceHealth,
-  safeExternalUrl,
   sortSourceRows,
   validateAddFeed,
   validateSuggestStation
@@ -62,20 +60,6 @@ const makeRow = (source: Partial<SourceRecord> = {}, stats: Partial<SourceStatsR
 const SCRIPT_LINK = ['javascript', 'alert(1)'].join(':')
 
 const names = (rows: SourceStatsRow[]) => rows.map(row => row.source.display_name)
-
-describe('safeExternalUrl', () => {
-  it.each([
-    ['http://a.example', 'http://a.example'],
-    ['https://a.example/x', 'https://a.example/x'],
-    [SCRIPT_LINK, null],
-    ['data:text/html,hi', null],
-    ['/relative/path', null],
-    ['garbage', null],
-    [null, null]
-  ])('%s -> %s', (input, expected) => {
-    expect(safeExternalUrl(input)).toBe(expected)
-  })
-})
 
 describe('detectLinkKind', () => {
   it.each([
@@ -287,20 +271,5 @@ describe('formatHours', () => {
   ])('%d', (hours, english, spanish) => {
     expect(formatHours(hours, 'english')).toBe(english)
     expect(formatHours(hours, 'spanish')).toBe(spanish)
-  })
-})
-
-describe('formatDuration', () => {
-  it.each([
-    [0, '0:00'],
-    [5, '0:05'],
-    [754, '12:34'],
-    [4360, '1:12:40'],
-    [59.9, '0:59'],
-    [null, null],
-    [-1, null],
-    [Number.NaN, null]
-  ])('%s -> %s', (seconds, expected) => {
-    expect(formatDuration(seconds)).toBe(expected)
   })
 })

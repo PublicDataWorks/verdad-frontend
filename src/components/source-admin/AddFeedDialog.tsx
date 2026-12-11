@@ -22,6 +22,7 @@ import type { Language } from '@/providers/language'
 import { useLanguage } from '@/providers/language'
 import type { ResolvedFeedSource, SourceStatsRow } from '@/types/sourceAdmin'
 import { FEED_DEFAULT_CAP_HOURS, SOURCE_LANGUAGES } from '@/types/sourceAdmin'
+import { formatOffset } from '@/utils/duration'
 import { getErrorMessage, translateSourceError } from '@/utils/errors'
 import { localeFor } from '@/utils/relativeTime'
 import type { AddFeedForm } from '@/utils/sourceAdmin'
@@ -29,7 +30,6 @@ import {
   REASON_MAX_LENGTH,
   detectLinkKind,
   findExistingSource,
-  formatDuration,
   formatHours,
   validateAddFeed
 } from '@/utils/sourceAdmin'
@@ -212,7 +212,7 @@ const AddFeedDialog = ({ open, onOpenChange, existing, onShowExisting, onAdded }
                           {item.title}
                         </span>
                         <span className='shrink-0 tabular-nums text-muted-foreground'>
-                          {[shortDate(item.published_at, language), formatDuration(item.duration_seconds)]
+                          {[shortDate(item.published_at, language), formatOffset(item.duration_seconds)]
                             .filter(Boolean)
                             .join(' · ')}
                         </span>

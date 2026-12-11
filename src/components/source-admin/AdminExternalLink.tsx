@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { translations } from '@/constants/translations'
 import type { Language } from '@/providers/language'
-import { safeExternalUrl } from '@/utils/sourceAdmin'
+import { safeExternalUrl } from '@/utils/sourceLink'
 
 interface AdminExternalLinkProps {
   href: string | null | undefined
