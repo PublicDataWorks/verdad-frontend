@@ -21,7 +21,10 @@ import { getSnippetSubtitle } from '@/utils/getSnippetSubtitle'
 import { toast } from '@/hooks/use-toast'
 import { translations } from '@/constants/translations'
 import { usePublicSnippet } from '@/hooks/useSnippets'
+import { useSnippetSource } from '@/hooks/useSnippetSources'
 import RelatedSnippets from './RelatedSnippets'
+import { SourceBadge } from './SourceBadge'
+import SourceLinkBack from './SourceLinkBack'
 
 const PublicSnippet: FC = () => {
   const navigate = useNavigate()
@@ -32,6 +35,7 @@ const PublicSnippet: FC = () => {
 
   const [snippetLanguage, setSnippetLanguage] = useState<string>('Spanish')
   const { data: snippet, isLoading, isError } = usePublicSnippet(snippetId || '')
+  const { source } = useSnippetSource(snippetId || '')
 
   useEffect(() => {
     if (snippet?.language) {
@@ -136,7 +140,11 @@ const PublicSnippet: FC = () => {
           <div className='space-y-4'>
             <div>
               <h2 className='text-2xl font-bold'>{snippet?.title}</h2>
-              <p className='text-sm text-muted-foreground text-zinc-400'>{getSnippetSubtitle(snippet, 'english')}</p>
+              <div className='flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground text-zinc-400'>
+                {source && <SourceBadge type={source.source_type} language='english' />}
+                <span>{getSnippetSubtitle(snippet, 'english', source)}</span>
+              </div>
+              <SourceLinkBack source={source} language='english' />
             </div>
             <div className='space-y-2'>
               <h3 className='font-semibold'>{t.summary}</h3>

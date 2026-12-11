@@ -8,21 +8,25 @@ import { useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { IRelatedSnippet } from '@/types/snippet'
+import type { SnippetSource } from '@/types/source'
 import { useNavigate } from 'react-router-dom'
 import { toast } from '@/hooks/use-toast'
 import { translations } from '@/constants/translations'
 import { useStarSnippet } from '@/hooks/useSnippetActions'
 
 import { SnippetAudioPlayer } from './SnippetAudioPlayer'
+import { SourceBadge } from './SourceBadge'
 
 interface RelatedSnippetProps {
   snippet: IRelatedSnippet
   parentSnippetId: string
   language: 'english' | 'spanish'
   isPublic: boolean
+  /** Where the clip came from; radio or unknown keeps the station heading. */
+  source?: SnippetSource
 }
 
-export function RelatedSnippet({ snippet, parentSnippetId, language, isPublic }: RelatedSnippetProps) {
+export function RelatedSnippet({ snippet, parentSnippetId, language, isPublic, source }: RelatedSnippetProps) {
   const navigate = useNavigate()
   const t = translations[language]
 
@@ -84,9 +88,16 @@ export function RelatedSnippet({ snippet, parentSnippetId, language, isPublic }:
     >
       <CardHeader className='flex flex-row items-center gap-2 p-0'>
         <div className='flex-grow'>
-          <h3 className='text-base font-semibold'>
-            {snippet?.radio_station_code} - {snippet?.radio_station_name} - {snippet?.location_state}
-          </h3>
+          {source && source.source_type !== 'radio' ? (
+            <h3 className='flex flex-wrap items-center gap-2 text-base font-semibold'>
+              <SourceBadge type={source.source_type} language={language} />
+              {source.source_name}
+            </h3>
+          ) : (
+            <h3 className='text-base font-semibold'>
+              {snippet?.radio_station_code} - {snippet?.radio_station_name} - {snippet?.location_state}
+            </h3>
+          )}
         </div>
         <div className='flex items-center gap-2 space-y-0' onClick={e => e.stopPropagation()}>
           <Tooltip>
