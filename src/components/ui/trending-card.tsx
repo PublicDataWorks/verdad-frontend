@@ -12,6 +12,9 @@ import { useLanguage } from '@/providers/language'
 import { useSidebar } from '@/providers/sidebar'
 import { translations } from '@/constants/translations'
 import { cn } from '@/lib/utils'
+import { SOURCE_TYPE_ICONS } from '@/components/SourceBadge'
+import type { SourceType } from '@/types/source'
+import { SOURCE_TYPES } from '@/types/source'
 import { useQueryClient } from '@tanstack/react-query'
 
 // Check if any filters are currently active (excluding labels and focusedTopic)
@@ -31,6 +34,8 @@ const hasActiveFilters = (filters: Record<string, unknown>): boolean => {
     !!politicalSpectrum
   )
 }
+
+const isSourceType = (value: string | undefined): value is SourceType => SOURCE_TYPES.some(type => type === value)
 
 // Get active filter summary for display
 const getFilterSummary = (filters: Record<string, unknown>, sourceTypeLabels: Record<string, string>) => {
@@ -59,8 +64,10 @@ const getFilterSummary = (filters: Record<string, unknown>, sourceTypeLabels: Re
   }
 
   if (sourceTypes && sourceTypes.length > 0) {
+    const [onlyType] = sourceTypes
+    const TypeIcon = sourceTypes.length === 1 && isSourceType(onlyType) ? SOURCE_TYPE_ICONS[onlyType] : Radio
     items.push({
-      icon: <Radio className='h-3 w-3' />,
+      icon: <TypeIcon className='h-3 w-3' />,
       label: sourceTypes.map(type => sourceTypeLabels[type] ?? type).join(', ')
     })
   }
