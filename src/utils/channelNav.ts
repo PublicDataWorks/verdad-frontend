@@ -50,3 +50,6 @@ export function lastChannelId(): string | null {
 
 /** Key under which the channel page keeps its scroll position while a snippet is open. */
 export const channelScrollKey = (channelId: string) => `channelScrollPosition:${channelId}`
+
+/** Key under which the channel page keeps my previous visit while a snippet is open, so "New" marks survive Back. */
+export const channelPrevSeenKey = (channelId: string) => `channelPreviousSeenAt:${channelId}`

@@ -16,7 +16,7 @@ import { useSidebar } from '@/providers/sidebar'
 import { channelsPadding } from './channelsLayout'
 import type { Channel } from '@/types/channel'
 import { channelToSearchParams } from '@/utils/channelFilters'
-import { channelScrollKey, rememberChannelId } from '@/utils/channelNav'
+import { channelPrevSeenKey, channelScrollKey, rememberChannelId } from '@/utils/channelNav'
 import { isChannelNotFound } from '@/utils/errors'
 import ChannelDeleteDialog from './ChannelDeleteDialog'
 import ChannelDigestDialog from './ChannelDigestDialog'
@@ -63,13 +63,21 @@ const ChannelView = ({ channelId }: { channelId: string }) => {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // "New since last visit": mark once per mount, keep the value from before this visit.
-  const [previousSeenAt, setPreviousSeenAt] = useState<string | null>(null)
+  // Coming Back from a snippet remounts this page, and that visit would count as "seen": reuse the value kept
+  // when the snippet was opened.
+  const [previousSeenAt, setPreviousSeenAt] = useState<string | null>(() => {
+    const kept = localStorage.getItem(channelPrevSeenKey(channelId))
+    localStorage.removeItem(channelPrevSeenKey(channelId))
+    return kept || null
+  })
   const markedRef = useRef(false)
   const { mutate: markSeen } = useMarkChannelSeen()
   useEffect(() => {
     if (!channel || markedRef.current) return
     markedRef.current = true
-    markSeen(channel.id, { onSuccess: result => setPreviousSeenAt(result.previous_seen_at) })
+    markSeen(channel.id, {
+      onSuccess: result => setPreviousSeenAt(current => current ?? result.previous_seen_at)
+    })
   }, [channel, markSeen])
 
   const notFound = isError && isChannelNotFound(error)
@@ -92,9 +100,13 @@ const ChannelView = ({ channelId }: { channelId: string }) => {
   }, [channel, channelId])
 
   const onSnippetClick = (event: React.MouseEvent, snippetId: string) => {
+    if (event.ctrlKey || event.metaKey) {
+      window.open(`/snippet/${snippetId}`, '_blank')
+      return
+    }
     localStorage.setItem(channelScrollKey(channelId), String(scrollRef.current?.scrollTop ?? 0))
-    if (event.ctrlKey || event.metaKey) window.open(`/snippet/${snippetId}`, '_blank')
-    else navigate(`/snippet/${snippetId}`)
+    if (previousSeenAt) localStorage.setItem(channelPrevSeenKey(channelId), previousSeenAt)
+    navigate(`/snippet/${snippetId}`)
   }
 
   const onStarChange = useCallback(() => {

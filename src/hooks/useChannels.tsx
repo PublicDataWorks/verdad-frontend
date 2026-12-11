@@ -32,7 +32,8 @@ export const channelKeys = {
   detail: (id: string) => [...channelKeys.all, 'detail', id] as const,
   starredAll: (id: string) => [...channelKeys.all, 'starred', id] as const,
   starred: (id: string, language: string) => [...channelKeys.starredAll(id), { language }] as const,
-  newCount: (id: string, lastSeenAt: string) => [...channelKeys.all, 'new', id, lastSeenAt] as const
+  newCountAll: (id: string) => [...channelKeys.all, 'new', id] as const,
+  newCount: (id: string, lastSeenAt: string) => [...channelKeys.newCountAll(id), lastSeenAt] as const
 }
 
 /** How many channels in the list get a "new" badge; each costs one `get_snippets` call. */
@@ -101,7 +102,11 @@ export const useChannelNewCount = (
 const storeChannel = async (queryClient: QueryClient, channel: Channel, { filtersChanged = false } = {}) => {
   queryClient.setQueryData(channelKeys.detail(channel.id), channel)
   const pending = [queryClient.invalidateQueries({ queryKey: channelKeys.list() })]
-  if (filtersChanged) pending.push(queryClient.invalidateQueries({ queryKey: channelKeys.starredAll(channel.id) }))
+  if (filtersChanged) {
+    pending.push(queryClient.invalidateQueries({ queryKey: channelKeys.starredAll(channel.id) }))
+    // The "new" badge counts rows of the saved filters; its key holds only the last visit.
+    pending.push(queryClient.invalidateQueries({ queryKey: channelKeys.newCountAll(channel.id) }))
+  }
   await Promise.all(pending)
 }
 

@@ -112,6 +112,7 @@ describe('channel mutations', () => {
     expect(queryClient.getQueryData(channelKeys.detail('c1'))).toEqual(updated)
     expect(invalidate).toHaveBeenCalledWith({ queryKey: channelKeys.list() })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: channelKeys.starredAll('c1') })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: channelKeys.newCountAll('c1') })
   })
 
   it('delete removes the detail entry and invalidates the list', async () => {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  channelPrevSeenKey,
   channelScrollKey,
   lastChannelId,
   lastFiltersUrl,
@@ -43,5 +44,6 @@ describe('channel memory', () => {
 
   it('has a scroll key per channel', () => {
     expect(channelScrollKey('c1')).toBe('channelScrollPosition:c1')
+    expect(channelPrevSeenKey('c1')).toBe('channelPreviousSeenAt:c1')
   })
 })
