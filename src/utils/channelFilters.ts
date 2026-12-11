@@ -110,6 +110,8 @@ export interface ChipCopy {
   spectrum: Record<string, string>
   label: (text: string) => string
   search: (text: string) => string
+  /** Text of the one chip that stands for labels deleted since the channel was saved. */
+  deletedLabels?: (n: number) => string
 }
 
 export interface SummaryContext {
@@ -120,6 +122,8 @@ export interface SummaryContext {
   languageOptions?: { value: string; label: string }[]
   /** Label names from `get_channel`, or the filter options' labels for unsaved filters. */
   labelNames?: (ChannelLabelName | { id: string; text: string; text_spanish?: string | null })[]
+  /** `missing_label_count` from `get_channel`: shown as one struck-through chip when above zero. */
+  missingLabelCount?: number
 }
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
@@ -128,7 +132,7 @@ const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slic
 export function summarizeChannelFilters(
   filters: ChannelFilters,
   searchTerm: string,
-  { language, copy, sourceOptions, languageOptions, labelNames }: SummaryContext
+  { language, copy, sourceOptions, languageOptions, labelNames, missingLabelCount = 0 }: SummaryContext
 ): FilterChip[] {
   const chips: FilterChip[] = []
   filters.languages?.forEach(value => {
@@ -151,10 +155,13 @@ export function summarizeChannelFilters(
   })
   filters.labels?.forEach(id => {
     const entry = labelNames?.find(name => name.id === id)
-    if (!entry) return // A deleted label: counted by `missing_label_count`, nothing to show.
+    if (!entry) return // A deleted label has no name; `missingLabelCount` adds one chip for all of them.
     const text = language === 'spanish' && entry.text_spanish ? entry.text_spanish : entry.text
     chips.push({ kind: 'label', value: id, text: copy.label(text) })
   })
+  if (missingLabelCount > 0 && copy.deletedLabels) {
+    chips.push({ kind: 'label', value: 'deleted', text: copy.deletedLabels(missingLabelCount), missing: true })
+  }
   if (filters.politicalSpectrum) {
     const value = filters.politicalSpectrum
     chips.push({ kind: 'politicalSpectrum', value, text: copy.spectrum[value] ?? value })

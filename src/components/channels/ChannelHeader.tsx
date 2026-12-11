@@ -53,6 +53,7 @@ const ChannelHeader = ({ channel, isAdmin, onOpenDialog }: ChannelHeaderProps) =
         filters={channel.filters}
         searchTerm={channel.search_term}
         labelNames={channel.label_names}
+        missingLabelCount={channel.missing_label_count}
       />
       <div className='flex flex-wrap items-center gap-2'>
         {isOwner && (

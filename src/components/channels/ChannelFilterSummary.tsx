@@ -13,11 +13,19 @@ interface ChannelFilterSummaryProps {
   searchTerm: string
   /** From `get_channel`. Left out for unsaved filters: the filter options' labels are used. */
   labelNames?: ChannelLabelName[]
+  /** `missing_label_count` from `get_channel`. */
+  missingLabelCount?: number
   className?: string
 }
 
 /** Read-only chips for a channel's filters. Source codes show their name once the filter options load. */
-const ChannelFilterSummary = ({ filters, searchTerm, labelNames, className }: ChannelFilterSummaryProps) => {
+const ChannelFilterSummary = ({
+  filters,
+  searchTerm,
+  labelNames,
+  missingLabelCount,
+  className
+}: ChannelFilterSummaryProps) => {
   const { language } = useLanguage()
   const t = translations[language]
   const tc = t.channels
@@ -33,7 +41,8 @@ const ChannelFilterSummary = ({ filters, searchTerm, labelNames, className }: Ch
       right: t.right
     },
     label: tc.chip.label,
-    search: tc.chip.search
+    search: tc.chip.search,
+    deletedLabels: tc.chip.deletedLabels
   }
   const optionLabels = options?.labels.items.map(item => ({ id: item.value, text: item.label }))
   const chips = summarizeChannelFilters(filters, searchTerm, {
@@ -41,7 +50,8 @@ const ChannelFilterSummary = ({ filters, searchTerm, labelNames, className }: Ch
     copy,
     sourceOptions: options?.sources,
     languageOptions: options?.languages,
-    labelNames: labelNames ?? optionLabels
+    labelNames: labelNames ?? optionLabels,
+    missingLabelCount
   })
 
   return (

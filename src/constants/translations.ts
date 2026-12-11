@@ -369,7 +369,8 @@ export const translations = {
         label: (text: string) => `Label: ${text}`,
         search: (text: string) => `Search: "${text}"`,
         noFilters: 'All snippets',
-        missing: 'no longer in VERDAD'
+        missing: 'no longer in VERDAD',
+        deletedLabels: (n: number) => (n === 1 ? 'A deleted label' : `${n} deleted labels`)
       },
       drift: (n: number) =>
         n === 1
@@ -380,6 +381,7 @@ export const translations = {
         help: 'Snippets that match this channel and were starred by one of its members.',
         helpLabel: 'About this section',
         by: (names: string) => `Starred by ${names}`,
+        you: 'you',
         showAll: (n: number) => `Show all ${n}`,
         showLess: 'Show fewer',
         empty: 'Nothing starred yet. Star a snippet below to put it here for the team.',
@@ -410,7 +412,8 @@ export const translations = {
         description: 'Description',
         descriptionHelp: 'One or two sentences on what this channel follows.',
         filtersSaved: 'These filters will be saved:',
-        matches: (n: string) => `${n} snippets match right now.`,
+        matches: (count: number, n: string) =>
+          count === 1 ? `${n} snippet matches right now.` : `${n} snippets match right now.`,
         personalNote: '"By me" and "by others" filters are personal and are not saved.',
         save: 'Save channel',
         nameRequired: 'Give the channel a name.',
@@ -886,7 +889,8 @@ export const translations = {
         label: (text: string) => `Etiqueta: ${text}`,
         search: (text: string) => `Búsqueda: "${text}"`,
         noFilters: 'Todos los fragmentos',
-        missing: 'ya no está en VERDAD'
+        missing: 'ya no está en VERDAD',
+        deletedLabels: (n: number) => (n === 1 ? 'Una etiqueta borrada' : `${n} etiquetas borradas`)
       },
       drift: (n: number) =>
         n === 1
@@ -897,6 +901,7 @@ export const translations = {
         help: 'Fragmentos de este canal que algún miembro marcó con estrella.',
         helpLabel: 'Sobre esta sección',
         by: (names: string) => `Destacado por ${names}`,
+        you: 'ti',
         showAll: (n: number) => `Ver los ${n}`,
         showLess: 'Ver menos',
         empty: 'Aún no hay destacados. Marca un fragmento con estrella para que el equipo lo vea aquí.',
@@ -927,7 +932,8 @@ export const translations = {
         description: 'Descripción',
         descriptionHelp: 'Una o dos frases sobre lo que sigue este canal.',
         filtersSaved: 'Se guardarán estos filtros:',
-        matches: (n: string) => `${n} fragmentos coinciden ahora mismo.`,
+        matches: (count: number, n: string) =>
+          count === 1 ? `${n} fragmento coincide ahora mismo.` : `${n} fragmentos coinciden ahora mismo.`,
         personalNote: 'Los filtros "por mí" y "por otros" son personales y no se guardan.',
         save: 'Guardar canal',
         nameRequired: 'Ponle un nombre al canal.',

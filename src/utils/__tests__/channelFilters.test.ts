@@ -184,6 +184,16 @@ describe('summarizeChannelFilters', () => {
     )
     expect(summarizeChannelFilters({}, '', { language: 'english', copy })).toEqual([])
   })
+
+  it('adds one missing chip for labels deleted since the channel was saved', () => {
+    const chips = summarizeChannelFilters({ labels: ['gone-1', 'gone-2'] }, '', {
+      language: 'english',
+      copy: { ...copy, deletedLabels: n => `${n} deleted labels` },
+      labelNames: [],
+      missingLabelCount: 2
+    })
+    expect(chips).toEqual([{ kind: 'label', value: 'deleted', text: '2 deleted labels', missing: true }])
+  })
 })
 
 describe('findFilterDrift', () => {

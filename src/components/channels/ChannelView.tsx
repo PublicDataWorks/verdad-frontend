@@ -32,7 +32,7 @@ import ChannelStarredSection from './ChannelStarredSection'
 const useNameOf = (channel: Channel | undefined) => {
   const { user } = useAuth()
   const { language } = useLanguage()
-  const { you } = translations[language].channels.share
+  const { you } = translations[language].channels.starred
   const { data: users } = useUsers({ enabled: Boolean(channel) })
   return useCallback(
     (id: string) => {

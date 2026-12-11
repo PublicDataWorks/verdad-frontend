@@ -177,7 +177,9 @@ const ChannelFormDialog = ({ mode, filters, matchCount, channel, onClose }: Chan
               <p className='text-sm font-medium'>{tf.filtersSaved}</p>
               <ChannelFilterSummary filters={toChannelFilters(filters)} searchTerm={filters.searchTerm ?? ''} />
               {typeof matchCount === 'number' && (
-                <p className='text-sm text-text-secondary'>{tf.matches(matchCount.toLocaleString(locale))}</p>
+                <p className='text-sm text-text-secondary'>
+                  {tf.matches(matchCount, matchCount.toLocaleString(locale))}
+                </p>
               )}
               <p
                 className={`flex items-start gap-1.5 text-xs ${hasPersonalFilters(filters) ? 'font-medium text-amber-800 dark:text-amber-300' : 'text-text-secondary'}`}
