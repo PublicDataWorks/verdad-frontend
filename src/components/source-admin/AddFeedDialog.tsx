@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { SourceBadge } from '@/components/SourceBadge'
 import Spinner from '@/components/Spinner'
 import { translations } from '@/constants/translations'
 import { toast } from '@/hooks/use-toast'
@@ -37,7 +38,6 @@ import AdminExternalLink from './AdminExternalLink'
 import FieldError from './FieldError'
 import FormAlert from './FormAlert'
 import LanguagePicker from './LanguagePicker'
-import SourceTypeIcon from './SourceTypeIcon'
 import StateInput from './StateInput'
 
 const MAX_RECENT_ITEMS = 5
@@ -189,8 +189,7 @@ const AddFeedDialog = ({ open, onOpenChange, existing, onShowExisting, onAdded }
             <div aria-live='polite' className='grid gap-4'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <div className='flex items-center gap-2'>
-                  <SourceTypeIcon type={resolved.type} />
-                  <span className='text-xs font-medium text-muted-foreground'>{t.type[resolved.type]}</span>
+                  <SourceBadge type={resolved.type} language={language} />
                   <span className='font-semibold'>{resolved.display_name}</span>
                 </div>
                 <AdminExternalLink href={resolved.homepage_url} language={language}>

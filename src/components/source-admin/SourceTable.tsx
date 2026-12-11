@@ -19,7 +19,7 @@ import type { SortDir, SortKey, StatsWindow, StatusAction } from '@/utils/source
 import { allowedActions, formatNumber, getSourceHealth, windowValues } from '@/utils/sourceAdmin'
 import { safeExternalUrl } from '@/utils/sourceLink'
 import RelativeTime from './RelativeTime'
-import SourceTypeIcon from './SourceTypeIcon'
+import { SourceTypeIcon } from '@/components/SourceBadge'
 import { HealthFlag, StatusBadge } from './SourceStatusBadge'
 import { languageNames, sourceSubline } from './sourceLabels'
 
@@ -229,7 +229,12 @@ const SourceTable = ({ rows, isLoading, sort, dir, window, language, onSort, onO
                   >
                     <TableCell>
                       <div className='flex items-start gap-2'>
-                        <SourceTypeIcon type={source.type} label={t.type[source.type]} className='mt-0.5' />
+                        <SourceTypeIcon
+                          type={source.type}
+                          label={t.type[source.type]}
+                          colored
+                          className='mt-0.5 h-4 w-4'
+                        />
                         <div className='min-w-0'>
                           <button
                             type='button'

@@ -19,15 +19,34 @@ const FEED_BADGE_CLASSES: Record<Exclude<SourceType, 'radio'>, string> = {
     'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-900 dark:bg-purple-950 dark:text-purple-300'
 }
 
+// Icon colours for places that show the icon without a badge around it (admin table, detail sheet).
+const ICON_COLOR_CLASSES: Record<SourceType, string> = {
+  radio: 'text-zinc-500 dark:text-zinc-400',
+  youtube: 'text-red-600 dark:text-red-400',
+  podcast: 'text-purple-600 dark:text-purple-400'
+}
+
 interface SourceTypeIconProps {
   type: SourceType
+  /** Accessible name. Leave it out when the type is written next to the icon (the icon is then decorative). */
+  label?: string
+  /** Colour the icon by type instead of inheriting the text colour */
+  colored?: boolean
   className?: string
 }
 
-/** The icon of a source type, with no text. Decorative: put a label next to it. */
-export function SourceTypeIcon({ type, className }: SourceTypeIconProps) {
-  const Icon = SOURCE_TYPE_ICONS[type]
-  return <Icon aria-hidden className={cn('h-3.5 w-3.5', className)} />
+/** The icon of a source type, with no text. */
+export function SourceTypeIcon({ type, label, colored = false, className }: SourceTypeIconProps) {
+  const Icon = SOURCE_TYPE_ICONS[type] ?? Radio
+  const icon = (
+    <Icon aria-hidden className={cn('h-3.5 w-3.5 shrink-0', colored && ICON_COLOR_CLASSES[type], className)} />
+  )
+  if (!label) return icon
+  return (
+    <span role='img' aria-label={label} title={label} className='inline-flex shrink-0'>
+      {icon}
+    </span>
+  )
 }
 
 interface SourceBadgeProps {

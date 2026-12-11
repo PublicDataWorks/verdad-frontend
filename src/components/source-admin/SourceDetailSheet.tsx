@@ -13,7 +13,7 @@ import { allowedActions, formatNumber, getSourceHealth } from '@/utils/sourceAdm
 import AdminExternalLink from './AdminExternalLink'
 import RelativeTime, { formatAbsolute } from './RelativeTime'
 import { HealthFlag, StatusBadge } from './SourceStatusBadge'
-import SourceTypeIcon from './SourceTypeIcon'
+import { SourceTypeIcon } from '@/components/SourceBadge'
 import { languageNames } from './sourceLabels'
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -116,7 +116,7 @@ const SourceDetailSheet = ({ row, language, onClose, onAction }: SourceDetailShe
           <div className='grid gap-5'>
             <SheetHeader className='gap-2 pr-6'>
               <SheetTitle className='flex items-center gap-2'>
-                <SourceTypeIcon type={row.source.type} />
+                <SourceTypeIcon type={row.source.type} colored className='h-4 w-4' />
                 {row.source.display_name}
               </SheetTitle>
               <SheetDescription className='sr-only'>{d.description}</SheetDescription>
