@@ -12,6 +12,10 @@ const SNIPPET_DETAIL_PATH = '/snippet/:snippetId'
 const SIGNUP_PATH = '/signup'
 // Admin only (VER-529)
 const ADMIN_SOURCES_PATH = '/admin/sources'
+// Channels mode: admin-only in v1, but not under /admin so links keep working once it opens up.
+const CHANNELS_PATH = '/channels'
+const CHANNEL_PATH = '/channels/:channelId'
+const channelPath = (channelId: string) => `${CHANNELS_PATH}/${encodeURIComponent(channelId)}`
 
 export {
   LOGIN_PATH,
@@ -26,5 +30,8 @@ export {
   SEARCH_PATH,
   SNIPPET_DETAIL_PATH,
   SIGNUP_PATH,
-  ADMIN_SOURCES_PATH
+  ADMIN_SOURCES_PATH,
+  CHANNELS_PATH,
+  CHANNEL_PATH,
+  channelPath
 }

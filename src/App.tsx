@@ -22,7 +22,9 @@ import {
   SEARCH_PATH,
   SNIPPET_DETAIL_PATH,
   SIGNUP_PATH,
-  ADMIN_SOURCES_PATH
+  ADMIN_SOURCES_PATH,
+  CHANNELS_PATH,
+  CHANNEL_PATH
 } from './constants/routes'
 import { ResetPassword } from './components/ResetPassword'
 import { SidebarProvider } from './providers/sidebar'
@@ -36,6 +38,7 @@ import { TooltipProvider } from './components/ui/tooltip'
 import PostHogProvider from './providers/posthog'
 import AdminRoute from './components/AdminRoute'
 import SourceAdmin from './pages/SourceAdmin'
+import ChannelsPage from './pages/ChannelsPage'
 
 const queryClient = new QueryClient()
 
@@ -61,8 +64,12 @@ export default function App(): ReactElement {
                         <Route element={<AuthenticatedLayout />}>
                           <Route path={SEARCH_PATH} element={<SearchInterface />} />
                           <Route path={SNIPPET_DETAIL_PATH} element={<SnippetDetail />} />
-                          <Route element={<AdminRoute />}>
+                          <Route element={<AdminRoute area='sources' />}>
                             <Route path={ADMIN_SOURCES_PATH} element={<SourceAdmin />} />
+                          </Route>
+                          <Route element={<AdminRoute area='channels' />}>
+                            <Route path={CHANNELS_PATH} element={<ChannelsPage />} />
+                            <Route path={CHANNEL_PATH} element={<ChannelsPage />} />
                           </Route>
                         </Route>
                         <Route path='*' element={<LandingPage />} />
