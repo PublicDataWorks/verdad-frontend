@@ -2,22 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { LiveblocksProvider } from '@liveblocks/react/suspense'
 import type { Session, User } from '@supabase/supabase-js'
-import { useQuery } from '@tanstack/react-query'
 import HeaderBar from '../components/HeaderBar'
 import supabase from '../lib/supabase'
 import { fetchLiveblocksAuth } from '@/lib/liveblocksAuth'
-import { timedRpc } from '@/lib/timedRpc'
-
-// Minimal local shape of the `get_users` RPC result (Supabase types are not generated yet).
-interface AppUser {
-  email: string
-  raw_user_meta_data?: { name?: string; avatar_url?: string }
-}
-
-const fetchAllUsers = async (): Promise<AppUser[]> => {
-  const { data } = await timedRpc<AppUser[] | null>('get_users')
-  return data ?? []
-}
+import { useUsers } from '@/hooks/useUsers'
 
 const AuthenticatedLayout: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null)
@@ -26,20 +14,8 @@ const AuthenticatedLayout: React.FC = () => {
   const location = useLocation()
   const baseUrl = import.meta.env.VITE_BASE_URL
 
-  // Use React Query to fetch and cache users
-  const { data: allUsers = [] } = useQuery({
-    queryKey: ['users'],
-    queryFn: fetchAllUsers,
-    enabled: !!session,
-    select: users =>
-      users.map(entry => ({
-        ...entry,
-        raw_user_meta_data: {
-          name: entry.raw_user_meta_data?.name || entry.email,
-          avatar_url: entry.raw_user_meta_data?.avatar_url || ''
-        }
-      }))
-  })
+  // Fetch and cache users (shared `['users']` query)
+  const { data: allUsers = [] } = useUsers({ enabled: !!session })
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
