@@ -132,7 +132,6 @@ export const translations = {
         clips: 'Clips VERDAD flagged. "Public" ones passed review and show in search.',
         cap: 'The most audio VERDAD processes per day for this source. Only PDW can change it.'
       },
-      sortBy: (column: string) => `Sort by ${column}`,
       publicShort: (n: number) => `${n} public`,
       hoursPerDay: (n: number) => `${n} h`,
       noCap: 'No limit',
@@ -425,7 +424,6 @@ export const translations = {
         clips: 'Fragmentos que VERDAD marcó. Los "públicos" pasaron la revisión y aparecen en la búsqueda.',
         cap: 'Lo máximo de audio que VERDAD procesa al día para esta fuente. Solo PDW puede cambiarlo.'
       },
-      sortBy: (column: string) => `Ordenar por ${column}`,
       publicShort: (n: number) => `${n} públicos`,
       hoursPerDay: (n: number) => `${n} h`,
       noCap: 'Sin límite',
