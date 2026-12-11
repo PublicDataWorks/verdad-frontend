@@ -24,11 +24,12 @@ import { useLanguage } from '@/providers/language'
 import type { ResolvedFeedSource, SourceStatsRow } from '@/types/sourceAdmin'
 import { FEED_DEFAULT_CAP_HOURS, SOURCE_LANGUAGES } from '@/types/sourceAdmin'
 import { formatOffset } from '@/utils/duration'
-import { getErrorMessage, translateSourceError } from '@/utils/errors'
+import { getErrorMessage, translateResolveError, translateSourceError } from '@/utils/errors'
 import { localeFor } from '@/utils/relativeTime'
 import type { AddFeedForm } from '@/utils/sourceAdmin'
 import {
   REASON_MAX_LENGTH,
+  describeItemRate,
   detectLinkKind,
   findExistingSource,
   formatHours,
@@ -47,7 +48,7 @@ interface ReviewForm extends AddFeedForm {
 }
 
 const formFor = (resolved: ResolvedFeedSource): ReviewForm => ({
-  displayName: resolved.display_name,
+  displayName: resolved.display_name ?? '',
   languages: SOURCE_LANGUAGES.some(code => code === resolved.language) && resolved.language ? [resolved.language] : [],
   locationState: '',
   reason: ''
@@ -60,9 +61,27 @@ const shortDate = (iso: string | null, language: Language): string | null => {
   return new Intl.DateTimeFormat(localeFor(language), { month: 'short', day: 'numeric' }).format(date)
 }
 
-const HoursEstimate = ({ hours, language }: { hours: number | null; language: Language }) => {
+interface HoursEstimateProps {
+  resolved: ResolvedFeedSource
+  language: Language
+}
+
+const HoursEstimate = ({ resolved, language }: HoursEstimateProps) => {
   const t = translations[language].sourceAdmin.add
-  if (hours === null) return <p className='text-sm text-muted-foreground'>{t.hoursUnknown}</p>
+  const hours = resolved.expected_hours_per_day
+  if (hours === null) {
+    // YouTube feeds carry no durations, so only the number of new videos is known.
+    const rate = describeItemRate(resolved.items_per_day, language)
+    const kind = resolved.type === 'youtube' ? 'video' : 'episode'
+    return (
+      <div className='grid gap-1 text-sm'>
+        <p>
+          {rate ? t.expectedItems(rate.count, kind, rate.per) : t.hoursUnknown} {t.limit(FEED_DEFAULT_CAP_HOURS)}
+        </p>
+        {rate && <p className='text-muted-foreground'>{t.lengthsUnknown}</p>}
+      </div>
+    )
+  }
   const over = hours > FEED_DEFAULT_CAP_HOURS
   const width = `${Math.min(hours / FEED_DEFAULT_CAP_HOURS, 1) * 100}%`
   return (
@@ -134,8 +153,8 @@ const AddFeedDialog = ({ open, onOpenChange, existing, onShowExisting, onAdded }
         setShowErrors(false)
         setServerError(null)
       },
-      // The server sends a plain sentence (English); fall back to our own copy when there is none.
-      onError: err => setResolveError(getErrorMessage(err, a.resolveFailed))
+      // Known codes get translated copy; else the server's (English) sentence, else our own.
+      onError: err => setResolveError(translateResolveError(err, t.errors, a.resolveFailed))
     })
   }
 
@@ -197,7 +216,7 @@ const AddFeedDialog = ({ open, onOpenChange, existing, onShowExisting, onAdded }
                 </AdminExternalLink>
               </div>
 
-              <HoursEstimate hours={resolved.expected_hours_per_day} language={language} />
+              <HoursEstimate resolved={resolved} language={language} />
 
               <div className='grid gap-1'>
                 <h3 className='text-sm font-medium'>{a.latest}</h3>
@@ -207,8 +226,8 @@ const AddFeedDialog = ({ open, onOpenChange, existing, onShowExisting, onAdded }
                   <ul className='grid gap-1 text-sm'>
                     {resolved.recent_items.slice(0, MAX_RECENT_ITEMS).map((item, index) => (
                       <li key={`${item.title}-${index}`} className='flex justify-between gap-3'>
-                        <span className='min-w-0 truncate' title={item.title}>
-                          {item.title}
+                        <span className='min-w-0 truncate' title={item.title ?? undefined}>
+                          {item.title ?? a.untitled}
                         </span>
                         <span className='shrink-0 tabular-nums text-muted-foreground'>
                           {[shortDate(item.published_at, language), formatOffset(item.duration_seconds)]

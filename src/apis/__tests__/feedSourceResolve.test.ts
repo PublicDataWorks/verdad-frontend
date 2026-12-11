@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { RESOLVE_FALLBACK_ERROR, resolveFeedSource } from '../feedSourceResolve'
+import { RESOLVE_FALLBACK_ERROR, ResolveFeedSourceError, resolveFeedSource } from '../feedSourceResolve'
 
 const BASE_URL = 'https://api.example.test'
 const ACCESS_TOKEN = 'supabase-access-token'
@@ -14,6 +14,7 @@ const resolved = {
   homepage_url: null,
   language: 'es',
   expected_hours_per_day: 2.5,
+  items_per_day: 1.5,
   recent_items: [{ title: 'Entrevista', published_at: '2026-12-10T10:00:00Z', duration_seconds: 4360 }]
 }
 
@@ -46,11 +47,38 @@ describe('resolveFeedSource', () => {
     expect(result.recent_items).toEqual([])
   })
 
-  it.each([400, 403, 422, 502])('throws the server error text on %i', async status => {
-    const fetchFn = mockFetch(status, JSON.stringify({ error: 'We could not find a channel at that link' }))
-    await expect(
-      resolveFeedSource({ url: 'x', accessToken: ACCESS_TOKEN, baseUrl: BASE_URL, fetchFn })
-    ).rejects.toThrow('We could not find a channel at that link')
+  it.each([
+    [400, 'invalid_url'],
+    [400, 'blocked_url'],
+    [422, 'not_found'],
+    [502, 'upstream_error']
+  ] as const)('throws the code and message on %i %s', async (status, code) => {
+    const fetchFn = mockFetch(status, JSON.stringify({ error: code, message: 'English text' }))
+    const error: unknown = await resolveFeedSource({
+      url: 'x',
+      accessToken: ACCESS_TOKEN,
+      baseUrl: BASE_URL,
+      fetchFn
+    }).catch((err: unknown) => err)
+    expect(error).toBeInstanceOf(ResolveFeedSourceError)
+    expect(error).toMatchObject({ code, status, message: 'English text' })
+  })
+
+  it.each([401, 403])('throws the plain error text with no code on %i', async status => {
+    const fetchFn = mockFetch(status, JSON.stringify({ error: 'Invalid token' }))
+    const error: unknown = await resolveFeedSource({
+      url: 'x',
+      accessToken: ACCESS_TOKEN,
+      baseUrl: BASE_URL,
+      fetchFn
+    }).catch((err: unknown) => err)
+    expect(error).toMatchObject({ code: null, status, message: 'Invalid token' })
+  })
+
+  it('accepts a source without a name', async () => {
+    const fetchFn = mockFetch(200, JSON.stringify({ ...resolved, display_name: null }))
+    const result = await resolveFeedSource({ url: 'x', accessToken: ACCESS_TOKEN, baseUrl: BASE_URL, fetchFn })
+    expect(result.display_name).toBeNull()
   })
 
   it('throws a generic error on a non-JSON error body', async () => {

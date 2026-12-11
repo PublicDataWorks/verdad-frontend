@@ -82,7 +82,7 @@ export interface SourceChange {
 }
 
 export interface ResolvedFeedItem {
-  title: string
+  title: string | null
   published_at: string | null
   duration_seconds: number | null
 }
@@ -92,11 +92,15 @@ export interface ResolvedFeedSource {
   type: FeedSourceType
   /** UC... channel id or the feed URL */
   platform_id: string
-  display_name: string
+  /** Null when the page or feed has no usable title */
+  display_name: string | null
   homepage_url: string | null
   /** ISO 639-1 guess */
   language: string | null
+  /** Average new audio per day; always null for YouTube (its feed carries no durations) */
   expected_hours_per_day: number | null
+  /** New items per day; null with fewer than two dated items */
+  items_per_day: number | null
   recent_items: ResolvedFeedItem[]
 }
 

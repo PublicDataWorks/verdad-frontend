@@ -1,3 +1,6 @@
+import type { ResolveErrorCode } from '@/apis/feedSourceResolve'
+import { RESOLVE_FALLBACK_ERROR, ResolveFeedSourceError } from '@/apis/feedSourceResolve'
+
 /**
  * The message of an `Error` or of a plain object with a string `message` (supabase-js throws a plain
  * `PostgrestError`), else `fallback`.
@@ -38,4 +41,34 @@ const SOURCE_ERROR_PATTERNS: readonly [string, SourceErrorKey][] = [
 export function translateSourceError(message: string, errors: Record<SourceErrorKey, string>): string {
   const match = SOURCE_ERROR_PATTERNS.find(([prefix]) => message.startsWith(prefix))
   return match ? errors[match[1]] : message
+}
+
+export type ResolveErrorKey =
+  | 'resolveInvalidUrl'
+  | 'resolveBlockedUrl'
+  | 'resolveNotFound'
+  | 'resolveUpstream'
+  | 'signedOut'
+  | 'adminOnly'
+
+// `error` codes of POST /api/feed-sources/resolve (backend server/src/api/feedSources.ts).
+const RESOLVE_CODE_KEYS: Record<ResolveErrorCode, ResolveErrorKey> = {
+  invalid_url: 'resolveInvalidUrl',
+  blocked_url: 'resolveBlockedUrl',
+  not_found: 'resolveNotFound',
+  upstream_error: 'resolveUpstream'
+}
+
+/**
+ * Copy for a failed link check: a known code or a 401/403 becomes translated text; otherwise the server's own
+ * (English) message, or `fallback` when there is none.
+ */
+export function translateResolveError(err: unknown, errors: Record<ResolveErrorKey, string>, fallback: string): string {
+  if (err instanceof ResolveFeedSourceError) {
+    if (err.code) return errors[RESOLVE_CODE_KEYS[err.code]]
+    if (err.status === 401) return errors.signedOut
+    if (err.status === 403) return errors.adminOnly
+    if (err.message === RESOLVE_FALLBACK_ERROR) return fallback
+  }
+  return getErrorMessage(err, fallback)
 }

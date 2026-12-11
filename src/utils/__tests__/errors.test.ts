@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { SourceErrorKey } from '../errors'
-import { getErrorMessage, translateSourceError } from '../errors'
+import type { ResolveErrorKey, SourceErrorKey } from '../errors'
+import { getErrorMessage, translateResolveError, translateSourceError } from '../errors'
+import { RESOLVE_FALLBACK_ERROR, ResolveFeedSourceError } from '@/apis/feedSourceResolve'
 
 describe('getErrorMessage', () => {
   it('reads the message of an Error or a plain object', () => {
@@ -43,5 +44,47 @@ describe('translateSourceError', () => {
 
   it('passes an unknown message through', () => {
     expect(translateSourceError('Something odd', errors)).toBe('Something odd')
+  })
+})
+
+describe('translateResolveError', () => {
+  const errors: Record<ResolveErrorKey, string> = {
+    resolveInvalidUrl: 'invalid',
+    resolveBlockedUrl: 'blocked',
+    resolveNotFound: 'not found',
+    resolveUpstream: 'upstream',
+    signedOut: 'signed out',
+    adminOnly: 'admins only'
+  }
+
+  it.each([
+    ['invalid_url', 400, 'invalid'],
+    ['blocked_url', 400, 'blocked'],
+    ['not_found', 422, 'not found'],
+    ['upstream_error', 502, 'upstream']
+  ] as const)('maps the %s code to translated copy', (code, status, expected) => {
+    expect(translateResolveError(new ResolveFeedSourceError('English text', code, status), errors, 'fallback')).toBe(
+      expected
+    )
+  })
+
+  it('maps 401 and 403 by status', () => {
+    expect(translateResolveError(new ResolveFeedSourceError('Invalid token', null, 401), errors, 'fallback')).toBe(
+      'signed out'
+    )
+    expect(translateResolveError(new ResolveFeedSourceError('Only admins', null, 403), errors, 'fallback')).toBe(
+      'admins only'
+    )
+  })
+
+  it('falls back to the server message, then to the given copy', () => {
+    expect(translateResolveError(new ResolveFeedSourceError('Server said no', null, 500), errors, 'fallback')).toBe(
+      'Server said no'
+    )
+    expect(translateResolveError(new ResolveFeedSourceError(RESOLVE_FALLBACK_ERROR), errors, 'fallback')).toBe(
+      'fallback'
+    )
+    expect(translateResolveError(new Error('Plain error'), errors, 'fallback')).toBe('Plain error')
+    expect(translateResolveError(null, errors, 'fallback')).toBe('fallback')
   })
 })

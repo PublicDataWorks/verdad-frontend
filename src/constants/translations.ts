@@ -201,6 +201,10 @@ export const translations = {
           `This source publishes about ${h} a day. VERDAD takes the newest videos or episodes, up to ${cap} hours a day, and skips the rest.`,
         latest: 'Latest',
         noRecentItems: 'Nothing published recently.',
+        untitled: 'Untitled',
+        expectedItems: (count: string, kind: 'video' | 'episode', per: 'day' | 'week') =>
+          `About ${count} new ${kind}${count === '1' ? '' : 's'} a ${per}.`,
+        lengthsUnknown: 'The lengths are not listed, so we cannot estimate the hours of audio yet.',
         nameLabel: 'Name',
         languagesLabel: 'Languages',
         stateLabel: 'State (optional)',
@@ -304,7 +308,13 @@ export const translations = {
         candidateNeedsPdw: 'A suggested station starts recording only after PDW tests its stream.',
         adminOnly: 'Only admins can manage sources.',
         notFound: 'That source no longer exists. Refresh the page.',
-        generic: 'Something went wrong. Please try again.'
+        generic: 'Something went wrong. Please try again.',
+        resolveInvalidUrl:
+          'That is not a link VERDAD can use. Paste a YouTube channel, @handle, video or podcast link.',
+        resolveBlockedUrl: 'VERDAD cannot open that address. Use a public link.',
+        resolveNotFound: 'We could not find a YouTube channel or podcast feed at that link.',
+        resolveUpstream: 'We could not open that link. Check it, or try again in a few minutes.',
+        signedOut: 'Your session has ended. Sign in again and retry.'
       }
     }
     // --- End source admin page ---
@@ -511,6 +521,10 @@ export const translations = {
           `Esta fuente publica unas ${h} al día. VERDAD toma los videos o episodios más recientes, hasta ${cap} horas al día, y omite el resto.`,
         latest: 'Lo más reciente',
         noRecentItems: 'No hay publicaciones recientes.',
+        untitled: 'Sin título',
+        expectedItems: (count: string, kind: 'video' | 'episode', per: 'day' | 'week') =>
+          `Unos ${count} ${kind === 'video' ? 'videos' : 'episodios'} nuevos ${per === 'day' ? 'al día' : 'a la semana'}.`,
+        lengthsUnknown: 'No se indica la duración, así que todavía no podemos calcular las horas de audio.',
         nameLabel: 'Nombre',
         languagesLabel: 'Idiomas',
         stateLabel: 'Estado (opcional)',
@@ -616,7 +630,13 @@ export const translations = {
         candidateNeedsPdw: 'Una emisora sugerida empieza a grabar solo después de que PDW pruebe su transmisión.',
         adminOnly: 'Solo los administradores pueden administrar las fuentes.',
         notFound: 'Esa fuente ya no existe. Actualiza la página.',
-        generic: 'Algo salió mal. Inténtalo de nuevo.'
+        generic: 'Algo salió mal. Inténtalo de nuevo.',
+        resolveInvalidUrl:
+          'VERDAD no puede usar ese enlace. Pega el enlace de un canal de YouTube, un @usuario, un video o un pódcast.',
+        resolveBlockedUrl: 'VERDAD no puede abrir esa dirección. Usa un enlace público.',
+        resolveNotFound: 'No encontramos un canal de YouTube ni un feed de pódcast en ese enlace.',
+        resolveUpstream: 'No pudimos abrir ese enlace. Revísalo o inténtalo de nuevo en unos minutos.',
+        signedOut: 'Tu sesión terminó. Vuelve a iniciar sesión e inténtalo de nuevo.'
       }
     }
     // --- End source admin page ---

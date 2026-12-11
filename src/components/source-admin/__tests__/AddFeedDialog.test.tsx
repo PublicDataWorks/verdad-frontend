@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AddFeedDialog from '../AddFeedDialog'
 import { useAddFeedSource, useResolveFeedSource } from '@/hooks/useSourceAdmin'
+import { ResolveFeedSourceError } from '@/apis/feedSourceResolve'
 import type { ResolvedFeedSource, SourceStatsRow } from '@/types/sourceAdmin'
 
 vi.mock('@/hooks/useSourceAdmin', () => ({ useAddFeedSource: vi.fn(), useResolveFeedSource: vi.fn() }))
@@ -24,6 +25,7 @@ const resolved: ResolvedFeedSource = {
   homepage_url: 'https://vozmedia.example',
   language: 'es',
   expected_hours_per_day: 9,
+  items_per_day: 2,
   recent_items: [{ title: 'Entrevista con alguien', published_at: '2026-12-10T10:00:00Z', duration_seconds: 4360 }]
 }
 
@@ -65,6 +67,37 @@ describe('AddFeedDialog', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('That link is not a YouTube channel or a podcast feed')
     expect(screen.getByLabelText('Link')).toBeInTheDocument()
+  })
+
+  it('translates a known resolver error code instead of showing the English message', async () => {
+    const user = userEvent.setup()
+    resolveMutate.mockImplementation((_url, options: Options<never>) =>
+      options.onError?.(new ResolveFeedSourceError('No fixture for https://x', 'upstream_error', 502))
+    )
+    renderDialog()
+    await checkLink(user)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'We could not open that link. Check it, or try again in a few minutes.'
+    )
+  })
+
+  it('shows how many videos a day when YouTube gives no hours', async () => {
+    const user = userEvent.setup()
+    resolveMutate.mockImplementation((_url, options: Options<ResolvedFeedSource>) =>
+      options.onSuccess?.({
+        ...resolved,
+        expected_hours_per_day: null,
+        items_per_day: 1.7,
+        recent_items: [{ title: null, published_at: null, duration_seconds: null }]
+      })
+    )
+    renderDialog()
+    await checkLink(user)
+
+    expect(screen.getByText('About 1.7 new videos a day. Limit: 4 hours a day.')).toBeInTheDocument()
+    expect(screen.getByText(/cannot estimate the hours of audio yet/)).toBeInTheDocument()
+    expect(screen.getByText('Untitled')).toBeInTheDocument()
   })
 
   it('reviews the source, warns above the daily limit and adds it', async () => {

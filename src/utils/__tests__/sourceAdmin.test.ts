@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SourceRecord, SourceStatsRow } from '@/types/sourceAdmin'
 import type { SuggestStationForm } from '../sourceAdmin'
 import {
+  describeItemRate,
   allowedActions,
   detectLinkKind,
   filterSourceRows,
@@ -271,5 +272,20 @@ describe('formatHours', () => {
   ])('%d', (hours, english, spanish) => {
     expect(formatHours(hours, 'english')).toBe(english)
     expect(formatHours(hours, 'spanish')).toBe(spanish)
+  })
+})
+
+describe('describeItemRate', () => {
+  it.each([
+    [1.7, 'english', { count: '1.7', per: 'day' }],
+    [2.04, 'spanish', { count: '2', per: 'day' }],
+    [1.25, 'spanish', { count: '1,3', per: 'day' }],
+    [0.5, 'english', { count: '4', per: 'week' }],
+    [0.01, 'english', { count: '1', per: 'week' }],
+    [0, 'english', null],
+    [null, 'english', null],
+    [Number.NaN, 'english', null]
+  ] as const)('%s (%s)', (perDay, language, expected) => {
+    expect(describeItemRate(perDay, language)).toEqual(expected)
   })
 })

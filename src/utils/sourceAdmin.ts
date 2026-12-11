@@ -1,8 +1,8 @@
 import type { Language } from '@/providers/language'
 import type { SourceType } from '@/types/source'
-import { safeExternalUrl } from './sourceLink'
 import type { SourceStatsRow, SourceStatus } from '@/types/sourceAdmin'
 import { SOURCE_STATUSES } from '@/types/sourceAdmin'
+import { safeExternalUrl } from './sourceLink'
 
 // ---------------------------------------------------------------------------------------------------------------
 // Links
@@ -296,3 +296,19 @@ export function formatHours(hours: number, language: Language): string {
 /** 1234.5 -> "1,234.5" (en) / "1234,5" (es) with at most one decimal. */
 export const formatNumber = (value: number, language: Language): string =>
   new Intl.NumberFormat(language === 'spanish' ? 'es' : 'en', { maximumFractionDigits: 1 }).format(value)
+
+export interface ItemRate {
+  /** Formatted count, "2.5" or "3" ("2,5" in Spanish) */
+  count: string
+  per: 'day' | 'week'
+}
+
+/**
+ * How often a source publishes, for the add dialog: per day from one item a day up (one decimal), else per week
+ * (whole number, at least 1). Null when unknown or zero.
+ */
+export function describeItemRate(perDay: number | null | undefined, language: Language): ItemRate | null {
+  if (perDay === null || perDay === undefined || !Number.isFinite(perDay) || perDay <= 0) return null
+  if (perDay >= 1) return { count: formatNumber(Math.round(perDay * 10) / 10, language), per: 'day' }
+  return { count: formatNumber(Math.max(1, Math.round(perDay * 7)), language), per: 'week' }
+}
