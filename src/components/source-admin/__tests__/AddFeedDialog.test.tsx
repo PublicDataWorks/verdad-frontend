@@ -69,6 +69,14 @@ describe('AddFeedDialog', () => {
     expect(screen.getByLabelText('Link')).toBeInTheDocument()
   })
 
+  it('lets the server check an @handle or a link without https://', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+    await user.type(screen.getByLabelText('Link'), '@vozmedia')
+    await user.click(screen.getByRole('button', { name: 'Check link' }))
+    expect(resolveMutate).toHaveBeenCalledWith('@vozmedia', expect.anything())
+  })
+
   it('translates a known resolver error code instead of showing the English message', async () => {
     const user = userEvent.setup()
     resolveMutate.mockImplementation((_url, options: Options<never>) =>

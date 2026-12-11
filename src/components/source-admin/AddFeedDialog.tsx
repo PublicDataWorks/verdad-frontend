@@ -40,6 +40,7 @@ import FieldError from './FieldError'
 import FormAlert from './FormAlert'
 import LanguagePicker from './LanguagePicker'
 import StateInput from './StateInput'
+import PrimaryButton from './PrimaryButton'
 
 const MAX_RECENT_ITEMS = 5
 
@@ -341,13 +342,13 @@ const AddFeedDialog = ({ open, onOpenChange, existing, onShowExisting, onAdded }
               >
                 {a.back}
               </Button>
-              <Button type='submit' disabled={add.isPending || Boolean(duplicate)} aria-busy={add.isPending}>
+              <PrimaryButton type='submit' disabled={add.isPending || Boolean(duplicate)} aria-busy={add.isPending}>
                 {add.isPending ? t.change.saving : a.submit}
-              </Button>
+              </PrimaryButton>
             </DialogFooter>
           </form>
         ) : (
-          <form onSubmit={onCheck} aria-busy={resolve.isPending} className='grid gap-4'>
+          <form onSubmit={onCheck} noValidate aria-busy={resolve.isPending} className='grid gap-4'>
             <div className='grid gap-1.5'>
               <Label htmlFor='feed-link'>{a.linkLabel}</Label>
               <Input
@@ -377,14 +378,14 @@ const AddFeedDialog = ({ open, onOpenChange, existing, onShowExisting, onAdded }
               >
                 {a.cancel}
               </Button>
-              <Button
+              <PrimaryButton
                 type='submit'
                 disabled={resolve.isPending || url.trim().length === 0}
                 aria-busy={resolve.isPending}
               >
                 {resolve.isPending && <Spinner />}
                 {resolve.isPending ? a.checking : a.check}
-              </Button>
+              </PrimaryButton>
             </DialogFooter>
           </form>
         )}
