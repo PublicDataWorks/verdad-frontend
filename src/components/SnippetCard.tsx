@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { ThumbsUp, ThumbsDown, Star } from 'lucide-react'
 import { isNil } from 'lodash'
 
@@ -32,9 +33,23 @@ interface SnippetCardProps {
   onSnippetClick: (event: React.MouseEvent, id: string) => void
   /** Where the clip came from; undefined while loading, on error or when unknown (radio-style subtitle). */
   source?: SnippetSource
+  /** Called after the server confirms a star or un-star, with the new state (channel page refreshes its section). */
+  onStarChange?: (starred: boolean) => void
+  /** A line under the card's subtitle, for example "Starred by Ana, Luis". */
+  footerNote?: ReactNode
+  /** Shows a "New" pill next to the title (channel page, recorded since my last visit). */
+  isNew?: boolean
 }
 
-const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, searchTerm = '', onSnippetClick, source }) => {
+const SnippetCard: React.FC<SnippetCardProps> = ({
+  snippet,
+  searchTerm = '',
+  onSnippetClick,
+  source,
+  onStarChange,
+  footerNote,
+  isNew = false
+}) => {
   const { language } = useLanguage()
   const t = translations[language]
 
@@ -78,6 +93,7 @@ const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, searchTerm = '', onS
         setIsStarred(serverStarred)
         setLocalStorageItem(`starred_${snippet.id}`, serverStarred)
       }
+      onStarChange?.(serverStarred)
     } catch (error) {
       setIsStarred(!newStarred)
       setLocalStorageItem(`starred_${snippet.id}`, !newStarred)
@@ -148,7 +164,14 @@ const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, searchTerm = '', onS
       onClick={e => onSnippetClick(e, snippet?.id)}
     >
       <div className='mb-2 flex items-start justify-between'>
-        <h3 className='cursor-pointer text-lg font-medium'>{highlightText(snippet?.title, searchTerm)}</h3>
+        <h3 className='cursor-pointer text-lg font-medium'>
+          {isNew && (
+            <span className='mr-2 inline-flex items-center rounded-full bg-blue-600 px-2 py-0.5 align-middle text-xs font-semibold text-white'>
+              {t.channels.newPill}
+            </span>
+          )}
+          {highlightText(snippet?.title, searchTerm)}
+        </h3>
         <div className='flex space-x-2' onClick={e => e.stopPropagation()}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -198,6 +221,7 @@ const SnippetCard: React.FC<SnippetCardProps> = ({ snippet, searchTerm = '', onS
         <span>{getSnippetSubtitle(snippet, language, source)}</span>
         <SourceLinkBack source={source} language={language} variant='inline' />
       </div>
+      {footerNote && <div className='-mt-2 mb-4 text-xs text-muted-foreground'>{footerNote}</div>}
       <p className='mb-4'>{highlightText(snippet?.summary, searchTerm)}</p>
       <SnippetAudioPlayer path={snippet?.file_path} initialStartTime={snippet?.start_time || '0'} />
       <div className='mb-4 flex items-center gap-2'>

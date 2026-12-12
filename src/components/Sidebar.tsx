@@ -19,6 +19,11 @@ import { SOURCE_TYPES } from '@/types/source'
 import type { SourceType } from '@/types/source'
 import { sourceTypeOf } from '@/utils/sourceFilter'
 import { SOURCE_TYPE_ICONS, SourceTypeIcon } from './SourceBadge'
+import SidebarModeToggle from './channels/SidebarModeToggle'
+import SaveChannelButton from './channels/SaveChannelButton'
+import ChannelEditBanner from './channels/ChannelEditBanner'
+import { useChannel } from '@/hooks/useChannels'
+import { useIsAdmin } from '@/hooks/usePermission'
 
 export default function Sidebar() {
   const { setShowSidebar } = useSidebar()
@@ -38,6 +43,11 @@ export default function Sidebar() {
 
   const { language } = useLanguage()
   const { data } = useFilters(language)
+  const { data: isAdmin } = useIsAdmin()
+  // `?channel=<id>`: editing a channel's filters. The banner shows only once it loads and only for its owner;
+  // otherwise the param is ignored.
+  const { data: editingChannel } = useChannel(isAdmin === true ? filters.editingChannelId : undefined)
+  const showEditBanner = Boolean(filters.editingChannelId) && editingChannel?.my_role === 'owner'
 
   const t = translations[language]
 
@@ -113,6 +123,7 @@ export default function Sidebar() {
   return (
     <div className='hide-scrollbar fixed  inset-0 z-50 h-[100svh] overflow-y-auto bg-background-gray-lightest md:relative md:inset-auto  md:h-full md:w-80'>
       <div className='p-6'>
+        <SidebarModeToggle />
         <div className='mb-4 flex h-[24px] items-center justify-between'>
           <CountUp
             start={lastValueRef.current}
@@ -139,6 +150,12 @@ export default function Sidebar() {
             </Button>
           </div>
         </div>
+
+        {showEditBanner && editingChannel ? (
+          <ChannelEditBanner channel={editingChannel} filters={filters} />
+        ) : (
+          <SaveChannelButton filters={filters} matchCount={isLoading ? undefined : totalSnippets} />
+        )}
 
         <div>
           <h3 className='mb-2 mt-6 font-medium text-text-primary'>{t.sourceLanguage}</h3>

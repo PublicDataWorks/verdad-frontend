@@ -2,6 +2,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminRoute from '../AdminRoute'
+import type { AdminArea } from '../AdminRoute'
 import { useIsAdmin } from '@/hooks/usePermission'
 import { toast } from '@/hooks/use-toast'
 
@@ -12,12 +13,14 @@ vi.mock('@/providers/language', () => ({ useLanguage: () => ({ language: 'englis
 const setAdmin = (state: { data?: boolean; isLoading: boolean }) =>
   vi.mocked(useIsAdmin).mockReturnValue(state as unknown as ReturnType<typeof useIsAdmin>)
 
-const renderAt = (path: string) =>
+const renderAt = (path: string, area: AdminArea | null = 'sources') =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route element={<AdminRoute />}>
+        <Route element={<AdminRoute area={area ?? undefined} />}>
           <Route path='/admin/sources' element={<p>Admin page</p>} />
+          <Route path='/channels' element={<p>Channels page</p>} />
+          <Route path='/other' element={<p>Other page</p>} />
         </Route>
         <Route path='/search' element={<p>Search page</p>} />
       </Routes>
@@ -49,5 +52,22 @@ describe('AdminRoute', () => {
     expect(screen.getByText('Search page')).toBeInTheDocument()
     expect(screen.queryByText('Admin page')).not.toBeInTheDocument()
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ description: 'Only admins can manage sources.' }))
+  })
+
+  it('sends a non-admin on /channels to search with the channels note', () => {
+    setAdmin({ data: false, isLoading: false })
+    renderAt('/channels', 'channels')
+    expect(screen.getByText('Search page')).toBeInTheDocument()
+    expect(screen.queryByText('Channels page')).not.toBeInTheDocument()
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: 'Channels are open to admins only for now.' })
+    )
+  })
+
+  it('uses the generic note without an area', () => {
+    setAdmin({ data: false, isLoading: false })
+    renderAt('/other', null)
+    expect(screen.getByText('Search page')).toBeInTheDocument()
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ description: 'This page is for admins only.' }))
   })
 })

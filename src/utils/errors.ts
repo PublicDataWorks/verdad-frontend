@@ -72,3 +72,56 @@ export function translateResolveError(err: unknown, errors: Record<ResolveErrorK
   }
   return getErrorMessage(err, fallback)
 }
+
+export type ChannelErrorKey =
+  | 'noAccount'
+  | 'alreadyMember'
+  | 'ownerSelf'
+  | 'limit'
+  | 'memberLimit'
+  | 'invalidFilters'
+  | 'adminOnly'
+  | 'notFound'
+  | 'ownerOnly'
+  | 'notMember'
+  | 'nameLength'
+  | 'descriptionLength'
+  | 'searchTooLong'
+  | 'invalidSettings'
+  | 'generic'
+
+const CHANNEL_NOT_FOUND = 'Channel not found'
+
+// Messages raised by the channel RPCs (backend `20261212100000_channels.sql`). Prefix matches; unknown ones become `generic`.
+const CHANNEL_ERROR_PATTERNS: readonly [string, ChannelErrorKey][] = [
+  ['No VERDAD account uses that email', 'noAccount'],
+  ['That person is already in this channel', 'alreadyMember'],
+  ['You already own this channel', 'ownerSelf'],
+  ['You have reached the limit of 50 channels', 'limit'],
+  ['This channel has reached the limit of 50 members', 'memberLimit'],
+  ['Invalid channel filters', 'invalidFilters'],
+  ['Only admin users can use channels', 'adminOnly'],
+  ['Only logged-in users can call this function', 'adminOnly'],
+  [CHANNEL_NOT_FOUND, 'notFound'],
+  ['Only the channel owner can do this', 'ownerOnly'],
+  ['That person is not in this channel', 'notMember'],
+  ['A channel name must be 1 to 80 characters', 'nameLength'],
+  ['A channel description must be at most 500 characters', 'descriptionLength'],
+  ['A channel search term must be at most 200 characters', 'searchTooLong'],
+  ['Invalid channel order', 'invalidSettings'],
+  ['Invalid digest frequency', 'invalidSettings'],
+  ['Invalid digest weekday', 'invalidSettings'],
+  ['Invalid digest content', 'invalidSettings']
+]
+
+/** True for the error every channel RPC raises when the channel does not exist or I have no access. */
+export function isChannelNotFound(err: unknown): boolean {
+  return getErrorMessage(err, '').startsWith(CHANNEL_NOT_FOUND)
+}
+
+/** Translated copy for a failed channel RPC. Unknown messages get the generic text, never raw SQL errors. */
+export function translateChannelError(err: unknown, errors: Record<ChannelErrorKey, string>): string {
+  const message = getErrorMessage(err, '')
+  const match = CHANNEL_ERROR_PATTERNS.find(([prefix]) => message.startsWith(prefix))
+  return errors[match ? match[1] : 'generic']
+}

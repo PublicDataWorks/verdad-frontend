@@ -25,6 +25,8 @@ export interface SnippetFilters {
   searchTerm?: string
   timespan?: Timespan
   focusedTopic?: string // ID of the topic in Focus Mode
+  /** The channel whose filters are being edited (`?channel=`). Never sent to an RPC and not a filter. */
+  editingChannelId?: string
 }
 
 const parseArrayParam = (param: string | null): string[] => (param ? param.split(',') : [])
@@ -37,10 +39,50 @@ const parsePoliticalSpectrum = (param: string | null): PoliticalSpectrum | undef
 const parseSourceTypes = (param: string | null): SourceType[] =>
   SOURCE_TYPES.filter(type => parseArrayParam(param).includes(type))
 
-const setArrayParam = (newParams: URLSearchParams, key: string, value: string[]) => {
-  if (value.length > 0) {
+const setArrayParam = (newParams: URLSearchParams, key: string, value: string[] | undefined) => {
+  if (value && value.length > 0) {
     newParams.set(key, value.join(','))
   }
+}
+
+/** The query string `useSnippetFilters` writes for these filters (only non-empty values, `channel` last). */
+export function filtersToSearchParams(filters: Partial<SnippetFilters>): URLSearchParams {
+  const newParams = new URLSearchParams()
+
+  setArrayParam(newParams, 'languages', filters.languages)
+  setArrayParam(newParams, 'states', filters.states)
+  setArrayParam(newParams, 'sources', filters.sources)
+  setArrayParam(newParams, 'sourceTypes', filters.sourceTypes)
+  setArrayParam(newParams, 'labels', filters.labels)
+  setArrayParam(newParams, 'labeledBy', filters.labeledBy)
+  setArrayParam(newParams, 'starredBy', filters.starredBy)
+  setArrayParam(newParams, 'upvotedBy', filters.upvotedBy)
+
+  if (filters.politicalSpectrum) {
+    newParams.set('politicalSpectrum', filters.politicalSpectrum)
+  }
+
+  if (filters.order_by) {
+    newParams.set('order_by', filters.order_by)
+  }
+
+  if (filters.searchTerm) {
+    newParams.set('searchTerm', filters.searchTerm.trim())
+  }
+
+  if (filters.timespan && filters.timespan !== '7d') {
+    newParams.set('timespan', filters.timespan)
+  }
+
+  if (filters.focusedTopic) {
+    newParams.set('focusedTopic', filters.focusedTopic)
+  }
+
+  if (filters.editingChannelId) {
+    newParams.set('channel', filters.editingChannelId)
+  }
+
+  return newParams
 }
 
 function useSnippetFilters() {
@@ -60,40 +102,11 @@ function useSnippetFilters() {
   const timespan = (searchParams.get('timespan') as SnippetFilters['timespan']) || '7d'
   const focusedTopic = searchParams.get('focusedTopic') as SnippetFilters['focusedTopic']
 
+  const editingChannelId = searchParams.get('channel') || undefined
+
   const setSnippetFilters = useCallback(
     (filters: SnippetFilters) => {
-      const newParams = new URLSearchParams()
-
-      setArrayParam(newParams, 'languages', filters.languages)
-      setArrayParam(newParams, 'states', filters.states)
-      setArrayParam(newParams, 'sources', filters.sources)
-      setArrayParam(newParams, 'sourceTypes', filters.sourceTypes)
-      setArrayParam(newParams, 'labels', filters.labels)
-      setArrayParam(newParams, 'labeledBy', filters.labeledBy)
-      setArrayParam(newParams, 'starredBy', filters.starredBy)
-      setArrayParam(newParams, 'upvotedBy', filters.upvotedBy)
-
-      if (filters.politicalSpectrum) {
-        newParams.set('politicalSpectrum', filters.politicalSpectrum)
-      }
-
-      if (filters.order_by) {
-        newParams.set('order_by', filters.order_by)
-      }
-
-      if (filters.searchTerm) {
-        newParams.set('searchTerm', filters.searchTerm.trim())
-      }
-
-      if (filters.timespan && filters.timespan !== '7d') {
-        newParams.set('timespan', filters.timespan)
-      }
-
-      if (filters.focusedTopic) {
-        newParams.set('focusedTopic', filters.focusedTopic)
-      }
-
-      setSearchParams(newParams)
+      setSearchParams(filtersToSearchParams(filters))
     },
     [setSearchParams]
   )
@@ -111,7 +124,8 @@ function useSnippetFilters() {
     upvotedBy,
     searchTerm,
     timespan,
-    focusedTopic
+    focusedTopic,
+    editingChannelId
   }
 
   const isEmpty = useCallback(
@@ -151,8 +165,11 @@ function useSnippetFilters() {
     if (searchTerm) {
       newParams.set('searchTerm', searchTerm)
     }
+    if (editingChannelId) {
+      newParams.set('channel', editingChannelId)
+    }
     setSearchParams(newParams)
-  }, [setSearchParams, orderBy, searchTerm])
+  }, [setSearchParams, orderBy, searchTerm, editingChannelId])
 
   return {
     filters,

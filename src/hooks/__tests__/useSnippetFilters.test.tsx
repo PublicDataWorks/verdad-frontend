@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import useSnippetFilters from '../useSnippetFilters'
+import useSnippetFilters, { filtersToSearchParams } from '../useSnippetFilters'
+import { channelToSearchParams } from '@/utils/channelFilters'
 
 const withRouter =
   (initialEntry: string) =>
@@ -106,5 +107,66 @@ describe('useSnippetFilters sourceTypes', () => {
 
     expect(result.current.filters.sourceTypes).toEqual([])
     expect(result.current.search).toBe('?order_by=comments')
+  })
+})
+
+describe('useSnippetFilters channel param', () => {
+  it('parses channel into editingChannelId; it does not count as a filter', () => {
+    const { result } = renderHook(useFiltersWithLocation, { wrapper: withRouter('/search?channel=c1') })
+
+    expect(result.current.filters.editingChannelId).toBe('c1')
+    expect(result.current.isEmpty()).toBe(true)
+  })
+
+  it('keeps channel through setFilter, setFilters and clearAll', () => {
+    const { result } = renderHook(useFiltersWithLocation, {
+      wrapper: withRouter('/search?states=Texas&channel=c1')
+    })
+
+    act(() => {
+      result.current.setFilter('labels', ['l1'])
+    })
+    expect(result.current.search).toBe('?states=Texas&labels=l1&channel=c1')
+
+    act(() => {
+      result.current.setFilters({ states: [], languages: ['spanish'] })
+    })
+    expect(result.current.search).toBe('?languages=spanish&labels=l1&channel=c1')
+
+    act(() => {
+      result.current.clearAll()
+    })
+    expect(result.current.search).toBe('?channel=c1')
+    expect(result.current.filters.editingChannelId).toBe('c1')
+  })
+
+  it('filtersToSearchParams matches what the hook writes', () => {
+    const { result } = renderHook(useFiltersWithLocation, { wrapper: withRouter('/search') })
+    const next = { ...result.current.filters, states: ['Florida'], politicalSpectrum: 'left' as const }
+
+    act(() => {
+      result.current.setFilters(next)
+    })
+    expect(result.current.search).toBe(`?${filtersToSearchParams(next).toString()}`)
+  })
+
+  it('reads a channel edit URL back as the saved filters', () => {
+    const params = channelToSearchParams({
+      id: 'c1',
+      filters: { languages: ['spanish'], sources: ['VOZ'], sourceTypes: ['youtube'], labels: ['l1'] },
+      search_term: 'asilo',
+      order_by: 'comments'
+    })
+    const { result } = renderHook(useFiltersWithLocation, { wrapper: withRouter(`/search?${params.toString()}`) })
+
+    expect(result.current.filters).toMatchObject({
+      languages: ['spanish'],
+      sources: ['VOZ'],
+      sourceTypes: ['youtube'],
+      labels: ['l1'],
+      searchTerm: 'asilo',
+      order_by: 'comments',
+      editingChannelId: 'c1'
+    })
   })
 })

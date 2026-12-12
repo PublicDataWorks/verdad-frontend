@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Loader, ArrowUpDown, Search } from 'lucide-react'
 import { useSidebar } from '@/providers/sidebar'
 import { useLanguage } from '../providers/language'
@@ -33,6 +33,7 @@ import { debounce, isEmpty } from 'lodash'
 import { NoSnippetsMessage } from './NoSnippetsMessage'
 import { PAGE_SIZE } from '@/constants'
 import { cn } from '@/lib/utils'
+import { rememberFiltersUrl } from '@/utils/channelNav'
 
 export default function SearchInterface() {
   const { showSidebar } = useSidebar()
@@ -44,6 +45,12 @@ export default function SearchInterface() {
   const t = translations[language]
 
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // The Filters side of the sidebar mode toggle comes back here.
+  useEffect(() => {
+    rememberFiltersUrl(location.pathname, location.search)
+  }, [location.pathname, location.search])
 
   const scrollAreaRef = useRef<HTMLDivElement>(null)
 
